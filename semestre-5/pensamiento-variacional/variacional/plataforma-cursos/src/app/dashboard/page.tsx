@@ -63,15 +63,18 @@ export default function DashboardPage() {
           { id: "fisica", title: "Análisis Físicos (Física)", adminOnly: false, description: "Curso intensivo de física (estática, dinámica, rotación, elasticidad, mecánica de fluidos e hidrodinámica) orientado al diseño y construcción de un prototipo mecánico." },
           { id: "archicad", title: "Archicad 27: MEP y Modelado", adminOnly: false, description: "Curso intensivo de modelado de instalaciones MEP y flujo de trabajo BIM con Archicad 27." },
           { id: "matematicas-basicas", title: "Recursos Matemáticos Básicos", adminOnly: false, description: "Colección de temas y ejercicios interactivos para dominar los fundamentos de las matemáticas." },
+          { id: "voltiofacil", title: "⚡ VoltioFácil (Electricidad Básica)", adminOnly: false, description: "Aprende electricidad desde cero con analogías visuales de agua y hogar, simulador de Ley de Ohm en vivo, 5 micro-retos y ayuda emergente en cada elemento.", route: "/dashboard/voltiofacil", cta: "Abrir Laboratorio" },
           { id: "campesino-tycoon", title: "Campesino Tycoon (Juego)", adminOnly: false, description: "¡Gestiona tu propia granja, invierte sabiamente y haz crecer tu imperio agrícola en este divertido juego inactivo!", url: "/dashboard/game/campesino-tycoon" }
-        ] as Array<{ id: string; title: string; adminOnly: boolean; description: string; url?: string }>)
+        ] as Array<{ id: string; title: string; adminOnly: boolean; description: string; url?: string; route?: string; cta?: string }>)
         .filter(course => !course.adminOnly || isAdmin)
         .map(course => {
           const innerContent = (
             <div className="p-6 flex-1 flex flex-col">
               <div className="w-12 h-12 bg-indigo-500/10 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-indigo-500/20 transition-all">
-                <svg className={`w-6 h-6 ${course.id.startsWith('pm') ? 'text-neon-pink' : 'text-indigo-400'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  {course.url ? (
+                <svg className={`w-6 h-6 ${course.id === 'voltiofacil' ? 'text-amber-400' : course.id.startsWith('pm') ? 'text-neon-pink' : 'text-indigo-400'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  {course.id === 'voltiofacil' ? (
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  ) : course.url ? (
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
                   ) : (
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
@@ -82,7 +85,7 @@ export default function DashboardPage() {
               <p className="text-slate-400 text-sm flex-1">{course.description}</p>
               
               <div className="mt-6 flex items-center text-indigo-400 text-sm font-semibold group-hover:text-indigo-300">
-                {course.url ? 'Jugar Ahora' : 'Ver Módulos'}
+                {course.cta || (course.url ? 'Jugar Ahora' : 'Ver Módulos')}
                 <svg className="w-4 h-4 ml-2 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                 </svg>
@@ -91,6 +94,18 @@ export default function DashboardPage() {
           );
 
           const cardClass = "bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl hover:shadow-[0_0_20px_rgba(99,102,241,0.15)] hover:border-indigo-500/50 transition-all group flex flex-col h-full";
+
+          if (course.route) {
+            return (
+              <Link
+                href={course.route}
+                key={course.id}
+                className={cardClass}
+              >
+                {innerContent}
+              </Link>
+            );
+          }
 
           if (course.url) {
             // Usa <a> estándar para no activar el router de Next.js que causa 404

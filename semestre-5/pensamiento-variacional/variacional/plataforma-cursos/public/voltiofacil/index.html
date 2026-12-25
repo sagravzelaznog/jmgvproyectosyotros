@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoltioFácil — Electricidad Básica Interactiva</title>
+  <meta name="description" content="Aprende nociones básicas de electricidad desde cero con analogías visuales de agua y vida diaria, laboratorio interactivo de Ley de Ohm y ayuda emergente en cada elemento." />
+
+  <!-- Tailwind CSS CDN con configuración de tema eléctrico oscuro de alto contraste -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: {
+              950: '#060a13',
+              900: '#0b1120',
+              850: '#10182b',
+              800: '#162038',
+              700: '#1f2d4d'
+            },
+            volt: {
+              amber: '#fbbf24',
+              cyan: '#22d3ee',
+              emerald: '#34d399',
+              rose: '#fb7185'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace']
+          },
+          boxShadow: {
+            'neon-amber': '0 0 22px rgba(251, 191, 36, 0.25)',
+            'neon-cyan': '0 0 22px rgba(34, 211, 238, 0.28)',
+            'neon-emerald': '0 0 22px rgba(52, 211, 153, 0.25)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- KaTeX para renderizado matemático limpio (con respaldo automático en HTML/CSS si está offline) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+
+  <!-- Estilos propios de VoltioFácil -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-obsidian-950 text-slate-100 antialiased selection:bg-cyan-400/30 selection:text-cyan-100 min-h-screen flex flex-col">
+
+  <!-- Banner contextual cuando el Modo Rayos X / Hints está encendido -->
+  <div id="xray-banner" class="hidden sticky top-0 z-50 bg-gradient-to-r from-cyan-500/20 via-amber-400/20 to-emerald-400/20 backdrop-blur-md border-b border-cyan-400/50 text-cyan-100 px-4 py-2 text-xs sm:text-sm">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 flex-wrap">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-cyan-400 animate-ping"></span>
+        <span class="font-semibold text-amber-300">Modo Rayos X (Hints) ACTIVO:</span>
+        <span>Toca o haz clic en cualquier botón, ícono, deslizador o componente resaltado para ver su significado sin activar cambios por error.</span>
+      </div>
+      <button
+        type="button"
+        id="xray-banner-close"
+        data-xray-bypass="true"
+        data-hint-title="Salir del Modo Rayos X"
+        data-hint-meaning="Desactiva la inspección bloqueada y devuelve el funcionamiento normal a los botones y controles."
+        data-hint-action="Haz clic o toca aquí (o pulsa la tecla Esc) para volver a interactuar normalmente."
+        class="px-3 py-1 rounded-full bg-obsidian-900/90 border border-cyan-400/60 text-cyan-200 hover:bg-cyan-400 hover:text-obsidian-950 font-semibold transition text-xs"
+      >
+        Salir (Esc)
+      </button>
+    </div>
+  </div>
+
+  <!-- Barra de Navegación Superior Responsiva -->
+  <header class="sticky top-0 z-40 bg-obsidian-900/90 backdrop-blur-lg border-b border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+
+      <!-- Logo / Marca -->
+      <button
+        type="button"
+        id="brand-logo"
+        data-nav-target="conceptos"
+        data-hint-title="VoltioFácil — Inicio"
+        data-hint-meaning="Plataforma interactiva para aprender electricidad básica desde cero mediante analogías cotidianas y simulación en vivo."
+        data-hint-action="Haz clic o toca para volver a la sección principal de Conceptos."
+        class="flex items-center gap-2.5 group focus:outline-none rounded-xl px-1.5 py-1"
+      >
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-cyan-400 text-obsidian-950 flex items-center justify-center shadow-neon-amber group-hover:scale-105 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M13 2L4.5 13.5H11L10 22L19.5 10.5H13L13 2Z" />
+          </svg>
+        </span>
+        <div class="text-left leading-tight">
+          <div class="font-extrabold text-base sm:text-lg tracking-tight text-white">
+            Voltio<span class="text-amber-400">Fácil</span>
+          </div>
+          <div class="text-[10px] sm:text-xs text-cyan-300/90 font-medium hidden xs:block">
+            Electricidad desde cero
+          </div>
+        </div>
+      </button>
+
+      <!-- Pestañas de Navegación (Escritorio) -->
+      <nav aria-label="Navegación principal" class="hidden lg:flex items-center gap-1 bg-obsidian-950/80 p-1 rounded-2xl border border-slate-800">
+        <button
+          type="button"
+          id="nav-conceptos"
+          data-nav-target="conceptos"
+          data-hint-title="Módulo de Conceptos (10 Pilares)"
+          data-hint-meaning="Explora los 10 conceptos clave de electricidad con definición simple, analogía cotidiana y ejemplo de tu hogar."
+          data-hint-action="Haz clic para abrir la galería interactiva de tarjetas de aprendizaje."
+          class="nav-tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <span>Conceptos</span>
+        </button>
+
+        <button
+          type="button"
+          id="nav-comparador"
+          data-nav-target="comparador"
+          data-hint-title="Comparador Cotidiano (Agua, Tráfico y Hogar)"
+          data-hint-meaning="Traduce cada concepto eléctrico a ejemplos tangibles de tuberías de agua, tráfico vehicular y aparatos de casa."
+          data-hint-action="Haz clic para ver la tabla comparativa interactiva lado a lado."
+          class="nav-tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+          </svg>
+          <span>Analogías</span>
+        </button>
+
+        <button
+          type="button"
+          id="nav-simulador"
+          data-nav-target="simulador"
+          data-hint-title="Laboratorio Interactivo de Ley de Ohm"
+          data-hint-meaning="Simulador visual en tiempo real donde modificas Voltaje y Resistencia para ver partículas, brillo del foco y multímetro."
+          data-hint-action="Haz clic para experimentar tocando el circuito eléctrico o hidráulico."
+          class="nav-tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3v6.75L4.5 19.5A1.5 1.5 0 005.8 21.75h12.4a1.5 1.5 0 001.3-2.25l-5.25-9.75V3m-6 0h7.5" />
+          </svg>
+          <span>Laboratorio</span>
+        </button>
+
+        <button
+          type="button"
+          id="nav-retos"
+          data-nav-target="retos"
+          data-hint-title="5 Micro-Retos Prácticos del Hogar"
+          data-hint-meaning="Pon a prueba tu intuición con situaciones reales de casa y recibe explicación inmediata en cada pregunta."
+          data-hint-action="Haz clic para resolver los 5 retos y sumar puntos de dominio."
+          class="nav-tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Micro-Retos</span>
+        </button>
+      </nav>
+
+      <!-- Controles Globales Derecha: Modo Eléctrico/Cotidiano + Modo Rayos X Hints + Progreso -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+
+        <!-- Interruptor Global: Modo Eléctrico ↔ Modo Vida Diaria -->
+        <button
+          type="button"
+          id="global-mode-toggle"
+          aria-pressed="false"
+          data-hint-title="Interruptor: Modo Eléctrico ↔ Vida Diaria"
+          data-hint-meaning="Alterna toda la aplicación entre el enfoque técnico eléctrico (electrones, V, A, Ω) y su analogía visual cotidiana (agua, presión y tuberías)."
+          data-hint-action="Haz clic o toca para cambiar al instante la perspectiva de las tarjetas y del simulador."
+          class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-amber-400/40 bg-amber-400/10 hover:bg-amber-400/20 text-amber-300 text-xs sm:text-sm font-semibold transition"
+        >
+          <span id="global-mode-icon" aria-hidden="true">⚡</span>
+          <span id="global-mode-label" class="hidden sm:inline">Modo Eléctrico</span>
+          <span class="sm:hidden" id="global-mode-short">Eléctrico</span>
+        </button>
+
+        <!-- Botón Global: Modo Rayos X / Mostrar Hints -->
+        <button
+          type="button"
+          id="xray-hints-toggle"
+          aria-pressed="false"
+          data-xray-bypass="true"
+          data-hint-title="Modo Rayos X (Mostrar Hints)"
+          data-hint-meaning="Ilumina todos los botones, íconos, símbolos y controles de la pantalla para que puedas tocar cualquiera y leer qué significa sin activar cambios accidentales."
+          data-hint-action="Haz clic o toca aquí para activar o desactivar la inspección guiada (ideal en celular o tablet)."
+          class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-cyan-400/50 bg-cyan-400/10 hover:bg-cyan-400/20 text-cyan-200 text-xs sm:text-sm font-semibold transition"
+        >
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 9.25a2.5 2.5 0 014.85.8c0 1.6-2.35 2.15-2.35 3.45M12 17h.01" />
+          </svg>
+          <span class="hidden md:inline">Modo Hints</span>
+          <span class="md:hidden">Hints</span>
+        </button>
+
+        <!-- Indicador de Progreso -->
+        <button
+          type="button"
+          id="progress-pill"
+          data-hint-title="Tu Progreso de Aprendizaje"
+          data-hint-meaning="Muestra cuántos de los 10 conceptos has marcado como entendidos y cuántos de los 5 micro-retos has acertado."
+          data-hint-action="Haz clic o toca para ver el resumen detallado de tu avance o reiniciarlo."
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-400/40 bg-emerald-400/10 hover:bg-emerald-400/20 text-emerald-300 text-xs sm:text-sm font-mono font-bold transition"
+        >
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <span id="progress-counter">0/15</span>
+        </button>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main id="app-main" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-5 pb-24 lg:pb-10">
+
+    <!-- Panel de Bienvenida / Guía Rápida de Hints -->
+    <section id="hero-strip" class="mb-6 rounded-2xl bg-gradient-to-r from-obsidian-900 via-obsidian-850 to-obsidian-900 border border-slate-800 p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div class="space-y-1.5">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span
+            tabindex="0"
+            data-hint-title="Insignia 100% Elementos con Ayuda"
+            data-hint-meaning="Cada ícono, botón, fórmula y componente del simulador cuenta con una explicación clara de su significado y acción."
+            data-hint-action="Pasa el cursor por encima en PC o activa 'Modo Hints' en móvil para inspeccionar cualquier pieza."
+            class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-400/15 border border-cyan-400/40 text-cyan-300 text-xs font-semibold cursor-help"
+          >
+            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+            100% Elementos con Hint
+          </span>
+          <span
+            id="hero-perspective-badge"
+            tabindex="0"
+            data-hint-title="Perspectiva Activa de Estudio"
+            data-hint-meaning="Indica si estás viendo las explicaciones en modo eléctrico clásico o traducidas a la analogía de agua, tuberías y hogar."
+            data-hint-action="Usa el botón superior 'Modo Eléctrico / Vida Diaria' para cambiarla en cualquier momento."
+            class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-semibold cursor-help"
+          >
+            ⚡ Perspectiva Eléctrica Activa
+          </span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+          Domina la electricidad básica tocando, comparando y simulando
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-300 max-w-3xl">
+          Pasa el cursor sobre cualquier elemento en escritorio o activa <strong class="text-cyan-300">Modo Hints</strong> en tu teléfono para descubrir qué significa y qué hace cada control sin miedo a equivocarte.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0 w-full md:w-auto">
+        <button
+          type="button"
+          id="hero-try-xray"
+          data-xray-bypass="true"
+          data-hint-title="Probar el Modo Rayos X Ahora"
+          data-hint-meaning="Enciende el visor interactivo que resalta todos los controles para explorar la interfaz con total seguridad."
+          data-hint-action="Haz clic o toca para encender o apagar el Modo Rayos X."
+          class="flex-1 md:flex-none px-4 py-2.5 rounded-xl bg-cyan-400 text-obsidian-950 font-bold text-xs sm:text-sm hover:bg-cyan-300 transition shadow-neon-cyan flex items-center justify-center gap-2"
+        >
+          <span>🔍</span>
+          <span>Probar Modo Hints</span>
+        </button>
+        <button
+          type="button"
+          id="hero-jump-sim"
+          data-nav-target="simulador"
+          data-hint-title="Ir Directo al Laboratorio"
+          data-hint-meaning="Salta inmediatamente al simulador visual de Ley de Ohm con foco, partículas animadas y multímetro."
+          data-hint-action="Haz clic o toca para abrir la pestaña de Laboratorio."
+          class="flex-1 md:flex-none px-4 py-2.5 rounded-xl bg-obsidian-800 border border-amber-400/40 text-amber-300 font-bold text-xs sm:text-sm hover:bg-amber-400/15 transition flex items-center justify-center gap-2"
+        >
+          <span>🧪</span>
+          <span>Ir al Simulador</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Contenedores de las 4 Vistas Principales -->
+    <section id="view-conceptos" class="app-view" aria-labelledby="nav-conceptos"></section>
+    <section id="view-comparador" class="app-view hidden" aria-labelledby="nav-comparador"></section>
+    <section id="view-simulador" class="app-view hidden" aria-labelledby="nav-simulador"></section>
+    <section id="view-retos" class="app-view hidden" aria-labelledby="nav-retos"></section>
+
+  </main>
+
+  <!-- Pie de página con auditoría en vivo de cobertura de Hints -->
+  <footer class="border-t border-slate-800/80 bg-obsidian-900/70 py-4 px-4 mb-16 lg:mb-0">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+      <div class="flex items-center gap-2 flex-wrap justify-center sm:justify-start">
+        <span class="font-semibold text-slate-200">⚡ VoltioFácil</span>
+        <span>·</span>
+        <span>Aprendizaje visual de electricidad básica</span>
+      </div>
+
+      <div class="flex items-center gap-3 flex-wrap justify-center">
+        <button
+          type="button"
+          id="qa-audit-badge"
+          data-hint-title="Auditoría Automática de Cobertura de Hints"
+          data-hint-meaning="Comprueba en tiempo real que ningún botón, ícono, pestaña o control de la vista actual quede sin explicación."
+          data-hint-action="Haz clic o toca para volver a ejecutar la verificación QA en este instante."
+          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/10 border border-emerald-400/40 text-emerald-300 font-mono text-xs hover:bg-emerald-400/20 transition"
+        >
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="qa-audit-text">QA Hints: 100% verificados</span>
+        </button>
+
+        <span
+          tabindex="0"
+          data-hint-title="Atajos de Teclado Útiles"
+          data-hint-meaning="Puedes navegar con la tecla Tab para ver hints con el teclado y pulsar la tecla H para encender o apagar el Modo Rayos X."
+          data-hint-action="Prueba pulsar Tab o la tecla H en tu teclado físico."
+          class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-obsidian-950 border border-slate-700 text-slate-300 cursor-help"
+        >
+          Atajo: <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono text-[11px]">H</kbd> Modo Hints
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Navegación Inferior Fija para Móvil / Tablet -->
+  <nav aria-label="Navegación móvil" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-obsidian-900/95 backdrop-blur-lg border-t border-slate-800 px-2 py-1.5">
+    <div class="grid grid-cols-4 gap-1 max-w-md mx-auto">
+      <button
+        type="button"
+        id="mob-nav-conceptos"
+        data-nav-target="conceptos"
+        data-hint-title="Pestaña Conceptos"
+        data-hint-meaning="Abre los 10 conceptos básicos de electricidad explicados de forma simple."
+        data-hint-action="Toca para ir a las tarjetas de Conceptos."
+        class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold transition"
+      >
+        <span class="text-base leading-none mb-1" aria-hidden="true">📚</span>
+        <span>Conceptos</span>
+      </button>
+
+      <button
+        type="button"
+        id="mob-nav-comparador"
+        data-nav-target="comparador"
+        data-hint-title="Pestaña Analogías"
+        data-hint-meaning="Compara electricidad contra tuberías de agua, tráfico y objetos del hogar."
+        data-hint-action="Toca para abrir el Comparador Cotidiano."
+        class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold transition"
+      >
+        <span class="text-base leading-none mb-1" aria-hidden="true">🔄</span>
+        <span>Analogías</span>
+      </button>
+
+      <button
+        type="button"
+        id="mob-nav-simulador"
+        data-nav-target="simulador"
+        data-hint-title="Pestaña Laboratorio"
+        data-hint-meaning="Simulador en vivo de Ley de Ohm con foco, partículas y multímetro."
+        data-hint-action="Toca para abrir el Laboratorio Interactivo."
+        class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold transition"
+      >
+        <span class="text-base leading-none mb-1" aria-hidden="true">🧪</span>
+        <span>Laboratorio</span>
+      </button>
+
+      <button
+        type="button"
+        id="mob-nav-retos"
+        data-nav-target="retos"
+        data-hint-title="Pestaña Micro-Retos"
+        data-hint-meaning="5 retos cotidianos con retroalimentación instantánea para verificar lo aprendido."
+        data-hint-action="Toca para abrir los Micro-Retos."
+        class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold transition"
+      >
+        <span class="text-base leading-none mb-1" aria-hidden="true">🏆</span>
+        <span>Retos</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal Ligero de Resumen de Progreso -->
+  <div id="progress-modal" class="hidden fixed inset-0 z-50 bg-obsidian-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="progress-modal-title">
+    <div class="w-full max-w-md rounded-2xl bg-obsidian-900 border border-slate-700 shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 id="progress-modal-title" class="text-lg font-bold text-white flex items-center gap-2">
+          <span aria-hidden="true">⚡</span> Tu Progreso en VoltioFácil
+        </h2>
+        <button
+          type="button"
+          id="progress-modal-close"
+          data-xray-bypass="true"
+          data-hint-title="Cerrar Resumen de Progreso"
+          data-hint-meaning="Cierra esta ventana emergente y vuelve a tu pantalla de estudio."
+          data-hint-action="Haz clic o toca para cerrar."
+          class="w-8 h-8 rounded-lg bg-obsidian-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition"
+          aria-label="Cerrar ventana de progreso"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div class="p-3.5 rounded-xl bg-obsidian-950 border border-slate-800">
+          <div class="flex justify-between text-sm mb-1.5">
+            <span class="text-slate-300 font-medium">Conceptos dominados</span>
+            <span id="modal-concepts-stat" class="font-mono font-bold text-amber-400">0 / 10</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+            <div id="modal-concepts-bar" class="h-full bg-gradient-to-r from-amber-400 to-cyan-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-obsidian-950 border border-slate-800">
+          <div class="flex justify-between text-sm mb-1.5">
+            <span class="text-slate-300 font-medium">Micro-Retos resueltos</span>
+            <span id="modal-challenges-stat" class="font-mono font-bold text-emerald-400">0 / 5</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+            <div id="modal-challenges-bar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-slate-800 gap-2">
+        <button
+          type="button"
+          id="progress-reset-btn"
+          data-hint-title="Reiniciar Todo el Progreso"
+          data-hint-meaning="Borra los conceptos marcados y los aciertos de micro-retos guardados en este navegador."
+          data-hint-action="Haz clic o toca si quieres comenzar tu recorrido de aprendizaje desde cero."
+          class="px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 hover:bg-rose-500/25 text-xs font-semibold transition"
+        >
+          Reiniciar progreso
+        </button>
+        <button
+          type="button"
+          id="progress-ok-btn"
+          data-xray-bypass="true"
+          data-hint-title="Continuar Aprendiendo"
+          data-hint-meaning="Cierra el panel de progreso para seguir explorando VoltioFácil."
+          data-hint-action="Haz clic o toca para regresar a tu módulo actual."
+          class="px-4 py-2 rounded-xl bg-cyan-400 text-obsidian-950 hover:bg-cyan-300 text-xs font-bold transition"
+        >
+          Seguir aprendiendo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOTOR UNIVERSAL DE HINTS: Tooltip Flotante (Desktop Hover / Focus) -->
+  <div
+    id="vf-hint-tooltip"
+    role="tooltip"
+    aria-hidden="true"
+    class="vf-hint-tooltip pointer-events-none fixed z-[70] opacity-0 scale-95 transition-all duration-150 max-w-xs sm:max-w-sm"
+  >
+    <div class="rounded-2xl bg-obsidian-900/98 backdrop-blur-xl border border-cyan-400/60 shadow-2xl shadow-cyan-950/60 p-3.5 text-left">
+      <div class="flex items-start gap-2.5 mb-2">
+        <span class="w-6 h-6 rounded-lg bg-cyan-400/20 border border-cyan-400/40 text-cyan-300 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">?</span>
+        <h3 id="vf-hint-title" class="text-sm font-bold text-amber-300 leading-snug"></h3>
+      </div>
+      <div class="space-y-1.5 text-xs leading-relaxed">
+        <p class="text-slate-200">
+          <span class="font-semibold text-cyan-300">Significado:</span>
+          <span id="vf-hint-meaning"></span>
+        </p>
+        <p class="text-slate-300 border-t border-slate-800 pt-1.5">
+          <span class="font-semibold text-emerald-300">Acción:</span>
+          <span id="vf-hint-action"></span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOTOR UNIVERSAL DE HINTS: Panel Táctil / Rayos X (Móvil + Inspección Segura) -->
+  <div
+    id="vf-hint-sheet"
+    role="dialog"
+    aria-modal="false"
+    aria-hidden="true"
+    class="hidden fixed inset-x-0 bottom-0 sm:bottom-5 sm:inset-x-auto sm:right-5 z-[80] p-3 sm:p-0 sm:w-[400px]"
+  >
+    <div class="rounded-2xl bg-obsidian-900/98 backdrop-blur-xl border-2 border-cyan-400/75 shadow-2xl shadow-cyan-950/80 p-4 space-y-3">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md bg-cyan-400/20 border border-cyan-400/50 text-cyan-300 text-[11px] font-bold uppercase tracking-wide">
+            🔍 Inspector Hint
+          </span>
+          <h3 id="vf-sheet-title" class="text-sm sm:text-base font-bold text-amber-300 leading-tight"></h3>
+        </div>
+        <button
+          type="button"
+          id="vf-sheet-close"
+          data-xray-bypass="true"
+          data-hint-title="Cerrar Tarjeta de Ayuda"
+          data-hint-meaning="Oculta esta tarjeta explicativa manteniendo el Modo Rayos X activo para inspeccionar otros elementos."
+          data-hint-action="Toca para cerrar esta explicación."
+          class="w-7 h-7 rounded-lg bg-obsidian-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-xs shrink-0"
+          aria-label="Cerrar tarjeta de hint"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-2 text-xs sm:text-sm leading-relaxed">
+        <div class="p-2.5 rounded-xl bg-obsidian-950/90 border border-slate-800">
+          <div class="text-[11px] uppercase tracking-wider font-bold text-cyan-300 mb-0.5">Qué significa</div>
+          <p id="vf-sheet-meaning" class="text-slate-100"></p>
+        </div>
+        <div class="p-2.5 rounded-xl bg-obsidian-950/90 border border-slate-800">
+          <div class="text-[11px] uppercase tracking-wider font-bold text-emerald-300 mb-0.5">Qué acción realiza</div>
+          <p id="vf-sheet-action" class="text-slate-200"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button
+          type="button"
+          id="vf-sheet-execute"
+          data-xray-bypass="true"
+          data-hint-title="Ejecutar Acción Inspeccionada"
+          data-hint-meaning="Activa de forma segura el botón o control que acabas de inspeccionar."
+          data-hint-action="Toca si confirmas que deseas realizar la acción de este elemento."
+          class="hidden px-3.5 py-2 rounded-xl bg-emerald-400 text-obsidian-950 hover:bg-emerald-300 text-xs font-bold transition"
+        >
+          Ejecutar acción
+        </button>
+        <button
+          type="button"
+          id="vf-sheet-ok"
+          data-xray-bypass="true"
+          data-hint-title="Entendido"
+          data-hint-meaning="Cierra esta tarjeta para que puedas tocar y descubrir otro elemento."
+          data-hint-action="Toca para cerrar."
+          class="px-3.5 py-2 rounded-xl bg-obsidian-800 border border-slate-700 hover:bg-slate-700 text-slate-100 text-xs font-semibold transition"
+        >
+          Entendido
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts Modulares Ordenados (100% compatibles con apertura local file:// y despliegue en Vercel) -->
+  <script defer src="js/core/state.js"></script>
+  <script defer src="js/data/concepts.js"></script>
+  <script defer src="js/data/challenges.js"></script>
+  <script defer src="js/core/hints.js"></script>
+  <script defer src="js/modules/conceptsView.js"></script>
+  <script defer src="js/modules/simulator.js"></script>
+  <script defer src="js/modules/challengesView.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>

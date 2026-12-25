@@ -1,0 +1,183 @@
+/* ==========================================================================
+   VoltioFácil — Estilos Personalizados, Tema Eléctrico Neón y Motor de Hints
+   ========================================================================== */
+
+:root {
+  --vf-bg: #060a13;
+  --vf-surface: #0b1120;
+  --vf-amber: #fbbf24;
+  --vf-cyan: #22d3ee;
+  --vf-emerald: #34d399;
+  --vf-rose: #fb7185;
+}
+
+/* Scrollbar limpia en modo oscuro */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #060a13;
+}
+::-webkit-scrollbar-thumb {
+  background: #1f2d4d;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #334a7a;
+}
+
+/* Foco visible accesible para teclado */
+:focus-visible {
+  outline: 2px solid var(--vf-cyan);
+  outline-offset: 2px;
+}
+
+/* Pestañas activas en barra superior y móvil */
+.nav-tab-btn.is-active {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(34, 211, 238, 0.2));
+  color: #ffffff;
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  box-shadow: 0 0 18px rgba(34, 211, 238, 0.16);
+}
+.nav-tab-btn:not(.is-active) {
+  color: #94a3b8;
+  border: 1px solid transparent;
+}
+.nav-tab-btn:not(.is-active):hover {
+  color: #f8fafc;
+  background: rgba(30, 41, 59, 0.55);
+}
+
+.mob-nav-btn.is-active {
+  background: rgba(34, 211, 238, 0.16);
+  color: #67e8f9;
+  border: 1px solid rgba(34, 211, 238, 0.4);
+}
+.mob-nav-btn:not(.is-active) {
+  color: #94a3b8;
+  border: 1px solid transparent;
+}
+
+/* ==========================================================================
+   Motor Universal de Hints — Tooltip Flotante (Desktop)
+   ========================================================================== */
+.vf-hint-tooltip {
+  will-change: transform, opacity, top, left;
+}
+.vf-hint-tooltip.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ==========================================================================
+   Modo Rayos X (Inspección Segura Touch + Desktop)
+   ========================================================================== */
+body.xray-hints-active [data-hint-title]:not([data-xray-bypass="true"]) {
+  outline: 2px dashed rgba(34, 211, 238, 0.85) !important;
+  outline-offset: 3px !important;
+  cursor: help !important;
+  position: relative;
+  transition: outline-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.xray-hints-active [data-hint-title]:not([data-xray-bypass="true"]):hover,
+body.xray-hints-active .vf-xray-selected {
+  outline: 2.5px solid #fbbf24 !important;
+  box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.22), 0 0 20px rgba(34, 211, 238, 0.35) !important;
+}
+
+/* Botón Modo Hints encendido */
+#xray-hints-toggle.is-active {
+  background: #22d3ee;
+  color: #060a13;
+  border-color: #67e8f9;
+  box-shadow: 0 0 22px rgba(34, 211, 238, 0.5);
+}
+
+/* Botón Modo Vida Diaria encendido */
+#global-mode-toggle.is-daily {
+  background: rgba(34, 211, 238, 0.16);
+  border-color: rgba(34, 211, 238, 0.55);
+  color: #67e8f9;
+}
+
+/* ==========================================================================
+   Sliders de Laboratorio de Alto Contraste (preparados para Estado 3)
+   ========================================================================== */
+input[type="range"].vf-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: #162038;
+  border: 1px solid #2b3c63;
+  cursor: pointer;
+}
+input[type="range"].vf-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #fbbf24;
+  border: 3px solid #060a13;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.65);
+  transition: transform 0.15s ease;
+}
+input[type="range"].vf-slider.vf-slider-cyan::-webkit-slider-thumb {
+  background: #22d3ee;
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.65);
+}
+input[type="range"].vf-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.14);
+}
+input[type="range"].vf-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #fbbf24;
+  border: 3px solid #060a13;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.65);
+}
+input[type="range"].vf-slider.vf-slider-cyan::-moz-range-thumb {
+  background: #22d3ee;
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.65);
+}
+
+/* Fórmulas matemáticas limpias */
+.vf-formula-box {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+.vf-formula-box .katex {
+  font-size: 1.05em;
+  color: #fde68a;
+}
+
+/* Animación sutil para alertas y tarjetas */
+@keyframes vfFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.vf-fade-in {
+  animation: vfFadeIn 0.25s ease-out both;
+}
+
+@keyframes vfDangerPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(251, 113, 133, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(251, 113, 133, 0);
+  }
+}
+.vf-danger-pulse {
+  animation: vfDangerPulse 1.4s infinite;
+}

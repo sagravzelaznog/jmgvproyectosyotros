@@ -323,6 +323,7 @@
           self.answers = {};
           self.revealedHints = {};
           self.currentIndex = 0;
+          State.recordFormativeAttempt();
           State.resetChallengesProgress();
           self.render();
           return;

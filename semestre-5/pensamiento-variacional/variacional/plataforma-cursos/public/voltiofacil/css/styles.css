@@ -213,3 +213,45 @@ input[type="range"].vf-slider.vf-slider-cyan::-moz-range-thumb {
 .vf-danger-pulse {
   animation: vfDangerPulse 1.4s infinite;
 }
+
+/* Barra horizontal táctil sin scrollbar visible */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ==========================================================================
+   Impresión / Exportación PDF de Documentos CONOCER (Carta Descriptiva,
+   Manual del Participante, Manual del Instructor e Informes de Tutoría)
+   ========================================================================== */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  #app-main {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+  .vf-print-section,
+  .vf-print-section * {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+  .vf-print-section table {
+    border-collapse: collapse !important;
+  }
+  .vf-print-section th,
+  .vf-print-section td {
+    border: 1px solid #94a3b8 !important;
+    padding: 6px !important;
+  }
+}

@@ -16,13 +16,16 @@
   width: 8px;
   height: 8px;
 }
+
 ::-webkit-scrollbar-track {
   background: #060a13;
 }
+
 ::-webkit-scrollbar-thumb {
   background: #1f2d4d;
   border-radius: 999px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: #334a7a;
 }
@@ -40,10 +43,12 @@
   border: 1px solid rgba(34, 211, 238, 0.45);
   box-shadow: 0 0 18px rgba(34, 211, 238, 0.16);
 }
+
 .nav-tab-btn:not(.is-active) {
   color: #94a3b8;
   border: 1px solid transparent;
 }
+
 .nav-tab-btn:not(.is-active):hover {
   color: #f8fafc;
   background: rgba(30, 41, 59, 0.55);
@@ -54,42 +59,35 @@
   color: #67e8f9;
   border: 1px solid rgba(34, 211, 238, 0.4);
 }
+
 .mob-nav-btn:not(.is-active) {
   color: #94a3b8;
   border: 1px solid transparent;
 }
 
 /* ==========================================================================
-   Motor Universal de Hints — Fondo Atenuado + Tarjeta 100% Opaca
+   Motor Universal de Hints — Tooltip Flotante (Desktop) y Panel Táctil
+   Fondo 100% opaco para legibilidad total sin empalme con el texto inferior
    ========================================================================== */
-.vf-hint-backdrop {
-  background: rgba(3, 6, 15, 0.62);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
-}
-.vf-hint-backdrop.is-tooltip-active {
-  opacity: 1;
-  pointer-events: none;
-}
-.vf-hint-backdrop.is-sheet-active {
-  opacity: 1;
-  background: rgba(3, 6, 15, 0.78);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  pointer-events: auto;
-}
-
-.vf-hint-card {
-  background-color: #091022 !important;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(34, 211, 238, 0.25);
-}
-
 .vf-hint-tooltip {
   will-change: transform, opacity, top, left;
+  z-index: 9998;
 }
+
 .vf-hint-tooltip.is-visible {
   opacity: 1;
   transform: scale(1);
+}
+
+#vf-hint-sheet {
+  z-index: 9999;
+}
+
+.vf-hint-card,
+.vf-sheet-card {
+  background-color: #090f1d !important;
+  opacity: 1;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.94), 0 0 0 2px rgba(6, 10, 19, 0.98), 0 0 26px rgba(34, 211, 238, 0.22);
 }
 
 /* ==========================================================================
@@ -137,6 +135,7 @@ input[type="range"].vf-slider {
   border: 1px solid #2b3c63;
   cursor: pointer;
 }
+
 input[type="range"].vf-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
@@ -148,13 +147,16 @@ input[type="range"].vf-slider::-webkit-slider-thumb {
   box-shadow: 0 0 12px rgba(251, 191, 36, 0.65);
   transition: transform 0.15s ease;
 }
+
 input[type="range"].vf-slider.vf-slider-cyan::-webkit-slider-thumb {
   background: #22d3ee;
   box-shadow: 0 0 12px rgba(34, 211, 238, 0.65);
 }
+
 input[type="range"].vf-slider::-webkit-slider-thumb:hover {
   transform: scale(1.14);
 }
+
 input[type="range"].vf-slider::-moz-range-thumb {
   width: 22px;
   height: 22px;
@@ -163,6 +165,7 @@ input[type="range"].vf-slider::-moz-range-thumb {
   border: 3px solid #060a13;
   box-shadow: 0 0 12px rgba(251, 191, 36, 0.65);
 }
+
 input[type="range"].vf-slider.vf-slider-cyan::-moz-range-thumb {
   background: #22d3ee;
   box-shadow: 0 0 12px rgba(34, 211, 238, 0.65);
@@ -172,6 +175,7 @@ input[type="range"].vf-slider.vf-slider-cyan::-moz-range-thumb {
 .vf-formula-box {
   font-family: 'JetBrains Mono', ui-monospace, monospace;
 }
+
 .vf-formula-box .katex {
   font-size: 1.05em;
   color: #fde68a;
@@ -183,23 +187,29 @@ input[type="range"].vf-slider.vf-slider-cyan::-moz-range-thumb {
     opacity: 0;
     transform: translateY(6px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
+
 .vf-fade-in {
   animation: vfFadeIn 0.25s ease-out both;
 }
 
 @keyframes vfDangerPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     box-shadow: 0 0 0 0 rgba(251, 113, 133, 0.45);
   }
+
   50% {
     box-shadow: 0 0 0 10px rgba(251, 113, 133, 0);
   }
 }
+
 .vf-danger-pulse {
   animation: vfDangerPulse 1.4s infinite;
 }

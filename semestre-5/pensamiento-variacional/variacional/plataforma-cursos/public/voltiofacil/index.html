@@ -454,24 +454,31 @@
     </div>
   </div>
 
+  <!-- MOTOR UNIVERSAL DE HINTS: Fondo Atenuado (opaca el resto de la pantalla para máxima lectura) -->
+  <div
+    id="vf-hint-backdrop"
+    aria-hidden="true"
+    class="vf-hint-backdrop fixed inset-0 z-[65] pointer-events-none opacity-0 transition-opacity duration-150"
+  ></div>
+
   <!-- MOTOR UNIVERSAL DE HINTS: Tooltip Flotante (Desktop Hover / Focus) -->
   <div
     id="vf-hint-tooltip"
     role="tooltip"
     aria-hidden="true"
-    class="vf-hint-tooltip pointer-events-none fixed z-[70] opacity-0 scale-95 transition-all duration-150 max-w-xs sm:max-w-sm"
+    class="vf-hint-tooltip pointer-events-none fixed z-[75] opacity-0 scale-95 transition-all duration-150 max-w-xs sm:max-w-sm"
   >
-    <div class="rounded-2xl bg-obsidian-900/98 backdrop-blur-xl border border-cyan-400/60 shadow-2xl shadow-cyan-950/60 p-3.5 text-left">
+    <div class="vf-hint-card rounded-2xl bg-obsidian-900 border-2 border-cyan-400/85 p-3.5 text-left">
       <div class="flex items-start gap-2.5 mb-2">
         <span class="w-6 h-6 rounded-lg bg-cyan-400/20 border border-cyan-400/40 text-cyan-300 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">?</span>
         <h3 id="vf-hint-title" class="text-sm font-bold text-amber-300 leading-snug"></h3>
       </div>
       <div class="space-y-1.5 text-xs leading-relaxed">
-        <p class="text-slate-200">
+        <p class="text-slate-100">
           <span class="font-semibold text-cyan-300">Significado:</span>
           <span id="vf-hint-meaning"></span>
         </p>
-        <p class="text-slate-300 border-t border-slate-800 pt-1.5">
+        <p class="text-slate-200 border-t border-slate-700/90 pt-1.5">
           <span class="font-semibold text-emerald-300">Acción:</span>
           <span id="vf-hint-action"></span>
         </p>
@@ -485,9 +492,9 @@
     role="dialog"
     aria-modal="false"
     aria-hidden="true"
-    class="hidden fixed inset-x-0 bottom-0 sm:bottom-5 sm:inset-x-auto sm:right-5 z-[80] p-3 sm:p-0 sm:w-[400px]"
+    class="hidden fixed inset-x-0 bottom-0 sm:bottom-5 sm:inset-x-auto sm:right-5 z-[85] p-3 sm:p-0 sm:w-[400px]"
   >
-    <div class="rounded-2xl bg-obsidian-900/98 backdrop-blur-xl border-2 border-cyan-400/75 shadow-2xl shadow-cyan-950/80 p-4 space-y-3">
+    <div class="vf-hint-card rounded-2xl bg-obsidian-900 border-2 border-cyan-400/90 p-4 space-y-3">
       <div class="flex items-start justify-between gap-3">
         <div class="flex items-center gap-2">
           <span class="px-2 py-0.5 rounded-md bg-cyan-400/20 border border-cyan-400/50 text-cyan-300 text-[11px] font-bold uppercase tracking-wide">
@@ -510,11 +517,11 @@
       </div>
 
       <div class="space-y-2 text-xs sm:text-sm leading-relaxed">
-        <div class="p-2.5 rounded-xl bg-obsidian-950/90 border border-slate-800">
+        <div class="p-2.5 rounded-xl bg-obsidian-950 border border-slate-700/80">
           <div class="text-[11px] uppercase tracking-wider font-bold text-cyan-300 mb-0.5">Qué significa</div>
           <p id="vf-sheet-meaning" class="text-slate-100"></p>
         </div>
-        <div class="p-2.5 rounded-xl bg-obsidian-950/90 border border-slate-800">
+        <div class="p-2.5 rounded-xl bg-obsidian-950 border border-slate-700/80">
           <div class="text-[11px] uppercase tracking-wider font-bold text-emerald-300 mb-0.5">Qué acción realiza</div>
           <p id="vf-sheet-action" class="text-slate-200"></p>
         </div>

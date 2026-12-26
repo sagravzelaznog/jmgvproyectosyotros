@@ -6,6 +6,7 @@
   'use strict';
 
   const HintsEngine = {
+    backdropEl: null,
     tooltipEl: null,
     titleEl: null,
     meaningEl: null,
@@ -27,6 +28,7 @@
       if (this.initialized) return;
       this.initialized = true;
 
+      this.backdropEl = document.getElementById('vf-hint-backdrop');
       this.tooltipEl = document.getElementById('vf-hint-tooltip');
       this.titleEl = document.getElementById('vf-hint-title');
       this.meaningEl = document.getElementById('vf-hint-meaning');
@@ -69,7 +71,10 @@
 
     showTooltip: function (target) {
       if (!this.tooltipEl || !target) return;
-      if (this.isXrayActive()) return; // En Modo Rayos X usamos el Inspector Táctil para evitar ruido doble
+      if (this.isXrayActive()) {
+        this.hideTooltip(true);
+        return;
+      } // En Modo Rayos X usamos el Inspector Táctil para evitar ruido doble
 
       clearTimeout(this.hideTimer);
       this.activeTarget = target;
@@ -81,6 +86,9 @@
 
       this.tooltipEl.setAttribute('aria-hidden', 'false');
       this.tooltipEl.classList.add('is-visible');
+      if (this.backdropEl) {
+        this.backdropEl.classList.add('is-tooltip-active');
+      }
       this.positionTooltip(target);
     },
 
@@ -93,6 +101,9 @@
         self.activeTarget = null;
         self.tooltipEl.classList.remove('is-visible');
         self.tooltipEl.setAttribute('aria-hidden', 'true');
+        if (self.backdropEl) {
+          self.backdropEl.classList.remove('is-tooltip-active');
+        }
       };
 
       if (immediate) {
@@ -156,6 +167,10 @@
 
       this.sheetEl.classList.remove('hidden');
       this.sheetEl.setAttribute('aria-hidden', 'false');
+      if (this.backdropEl) {
+        this.backdropEl.classList.remove('is-tooltip-active');
+        this.backdropEl.classList.add('is-sheet-active');
+      }
     },
 
     closeSheet: function () {
@@ -164,6 +179,9 @@
       this.inspectedTarget = null;
       this.sheetEl.classList.add('hidden');
       this.sheetEl.setAttribute('aria-hidden', 'true');
+      if (this.backdropEl) {
+        this.backdropEl.classList.remove('is-sheet-active');
+      }
     },
 
     clearInspectedHighlight: function () {
@@ -269,6 +287,9 @@
       if (okBtn) okBtn.addEventListener('click', function () { self.closeSheet(); });
       if (this.sheetExecBtn) {
         this.sheetExecBtn.addEventListener('click', function () { self.executeInspected(); });
+      }
+      if (this.backdropEl) {
+        this.backdropEl.addEventListener('click', function () { self.closeSheet(); });
       }
 
       // Teclas rápidas: Esc cierra Inspector / sale de Rayos X; H alterna Modo Rayos X (fuera de inputs)

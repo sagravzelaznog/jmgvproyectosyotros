@@ -60,8 +60,30 @@
 }
 
 /* ==========================================================================
-   Motor Universal de Hints — Tooltip Flotante (Desktop)
+   Motor Universal de Hints — Fondo Atenuado + Tarjeta 100% Opaca
    ========================================================================== */
+.vf-hint-backdrop {
+  background: rgba(3, 6, 15, 0.62);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+.vf-hint-backdrop.is-tooltip-active {
+  opacity: 1;
+  pointer-events: none;
+}
+.vf-hint-backdrop.is-sheet-active {
+  opacity: 1;
+  background: rgba(3, 6, 15, 0.78);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  pointer-events: auto;
+}
+
+.vf-hint-card {
+  background-color: #091022 !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(34, 211, 238, 0.25);
+}
+
 .vf-hint-tooltip {
   will-change: transform, opacity, top, left;
 }

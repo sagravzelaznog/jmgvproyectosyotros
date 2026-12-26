@@ -20,6 +20,7 @@
       voltage: 9,                  // 0 - 24 V
       resistance: 18,              // 1 - 100 Ω
       switchOn: true,
+      fuseBlown: false,            // true cuando el fusible abre el circuito tras 1 s de sobrecarga
       viewMode: 'electric',        // 'electric' | 'hydraulic'
       presetNote: 'Circuito seguro inicial (batería cuadrada de 9 V y foco estándar).'
     }

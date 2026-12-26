@@ -670,6 +670,7 @@
         voltage: preset.voltage,
         resistance: preset.resistance,
         switchOn: preset.switchOn,
+        fuseBlown: false,
         viewMode: forceViewMode || preset.viewMode || 'electric',
         presetNote: preset.note
       });

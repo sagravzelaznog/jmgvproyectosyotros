@@ -330,7 +330,7 @@
 
         if (e.target.closest('#quiz-open-sim')) {
           if (current.simPreset) {
-            State.updateSimulator(current.simPreset);
+            State.updateSimulator(Object.assign({ fuseBlown: false }, current.simPreset));
             State.setTab('simulador');
             global.scrollTo({ top: 0, behavior: 'smooth' });
           }

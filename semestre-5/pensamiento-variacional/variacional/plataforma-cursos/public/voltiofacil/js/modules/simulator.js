@@ -8,6 +8,7 @@
 
   const SAFE_POWER_LIMIT = 25; // Watts máximos seguros del foco de laboratorio
   const WARN_POWER_LIMIT = 15; // Watts de zona exigida (ámbar)
+  const FUSE_TRIP_MS = 1000;   // Tiempo de sobrecarga continua (1 s) antes de que el fusible abra el circuito
 
   // Ruta cerrada del circuito en coordenadas del viewBox 640x360
   // Recorrido horario desde Fuente -> Interruptor -> Foco -> Fusible -> Resistencia -> Fuente
@@ -56,6 +57,7 @@
     turbineAngle: 0,
     particleCount: 22,
     particleNodes: [],
+    overloadElapsedMs: 0,
 
     init: function () {
       if (this.initialized) return;
@@ -81,11 +83,17 @@
       const v = Math.max(0, Math.min(24, Number(sim.voltage) || 0));
       const r = Math.max(1, Math.min(100, Number(sim.resistance) || 1));
       const isOn = Boolean(sim.switchOn);
-      const current = isOn ? v / r : 0;
-      const power = isOn ? v * current : 0;
+      const isBlown = Boolean(sim.fuseBlown);
+      const rawCurrent = isOn ? v / r : 0;
+      const rawPower = isOn ? v * rawCurrent : 0;
+      const circuitClosed = isOn && !isBlown;
+      const current = circuitClosed ? rawCurrent : 0;
+      const power = circuitClosed ? rawPower : 0;
 
       let status = 'off';
-      if (isOn) {
+      if (isBlown) {
+        status = 'blown';
+      } else if (isOn) {
         if (v === 0) status = 'idle';
         else if (power > SAFE_POWER_LIMIT) status = 'danger';
         else if (power > WARN_POWER_LIMIT) status = 'warn';
@@ -96,6 +104,8 @@
         v: v,
         r: r,
         isOn: isOn,
+        isBlown: isBlown,
+        rawPower: rawPower,
         i: current,
         p: power,
         status: status
@@ -159,11 +169,18 @@
                 '<div id="sim-safety-desc" class="text-xs text-slate-300"></div>' +
               '</div>' +
             '</div>' +
-            '<div id="sim-safety-meter" class="hidden sm:flex items-center gap-2 shrink-0">' +
-              '<div class="w-28 h-2.5 rounded-full bg-obsidian-950 border border-slate-700 overflow-hidden">' +
-                '<div id="sim-power-bar" class="h-full transition-all duration-150" style="width: 20%"></div>' +
+            '<div class="flex items-center gap-2 shrink-0">' +
+              '<button type="button" id="sim-banner-fuse-reset" ' +
+                'data-hint-title="Restablecer Fusible Disparado" ' +
+                'data-hint-meaning="Vuelve a cerrar el fusible de protección tras haber abierto el circuito por sobrecarga." ' +
+                'data-hint-action="Primero baja el Voltaje o sube la Resistencia a zona segura y luego pulsa aquí para reconectar." ' +
+                'class="hidden px-3.5 py-2 rounded-xl bg-amber-400 text-obsidian-950 hover:bg-amber-300 text-xs font-extrabold transition shadow-neon-amber whitespace-nowrap">🛡️ Restablecer Fusible</button>' +
+              '<div id="sim-safety-meter" class="hidden sm:flex items-center gap-2 shrink-0">' +
+                '<div class="w-28 h-2.5 rounded-full bg-obsidian-950 border border-slate-700 overflow-hidden">' +
+                  '<div id="sim-power-bar" class="h-full transition-all duration-150" style="width: 20%"></div>' +
+                '</div>' +
+                '<span id="sim-power-pct" class="font-mono text-xs font-bold w-14 text-right"></span>' +
               '</div>' +
-              '<span id="sim-power-pct" class="font-mono text-xs font-bold w-14 text-right"></span>' +
             '</div>' +
           '</div>' +
 
@@ -269,13 +286,23 @@
                   '</g>' +
 
                   '<!-- FUSIBLE / VÁLVULA DE SEGURIDAD (Tramo Derecho) -->' +
-                  '<g id="svg-fuse" tabindex="0" data-sim-component="true" ' +
-                    'data-hint-title="Fusible / Válvula de Seguridad (25 W)" ' +
-                    'data-hint-meaning="Elemento protector que vigila que la potencia no exceda el límite seguro para evitar incendios o daños." ' +
-                    'data-hint-action="Si supera 25 W se ilumina en rojo alertando sobrecarga; reduce V o aumenta R para protegerlo." ' +
-                    'class="cursor-help">' +
+                  '<g id="svg-fuse" role="button" tabindex="0" data-sim-component="true" data-clickable="true" ' +
+                    'data-hint-title="Fusible / Válvula de Seguridad (25 W · 1 s)" ' +
+                    'data-hint-meaning="Elemento protector que abre físicamente el circuito tras 1 segundo de sobrecarga (>25 W) para evitar incendios o daños." ' +
+                    'data-hint-action="Cuando se funde o dispara, baja V o sube R y haz clic aquí (o en el botón Restablecer Fusible) para rearmarlo." ' +
+                    'class="cursor-pointer">' +
                     '<rect id="sim-fuse-body" x="518" y="142" width="52" height="76" rx="12" fill="#0f172a" stroke="#34d399" stroke-width="2.5" />' +
-                    '<path id="sim-fuse-wire" d="M 544 154 C 534 168, 554 192, 544 206" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" />' +
+                    '<!-- Medidor térmico interno durante el segundo de sobrecarga -->' +
+                    '<rect id="sim-fuse-heat-bar" x="523" y="213" width="42" height="0" rx="6" fill="#fb7185" opacity="0.35" />' +
+                    '<!-- Hilo intacto -->' +
+                    '<path id="sim-fuse-wire" d="M 544 150 C 534 166, 554 194, 544 210" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" />' +
+                    '<!-- Hilo roto / circuito abierto por fusible disparado -->' +
+                    '<g id="sim-fuse-broken" class="hidden">' +
+                      '<line x1="544" y1="148" x2="544" y2="165" stroke="#fb7185" stroke-width="3" stroke-linecap="round" />' +
+                      '<line x1="544" y1="195" x2="544" y2="212" stroke="#fb7185" stroke-width="3" stroke-linecap="round" />' +
+                      '<circle cx="544" cy="180" r="10" fill="#4c0519" stroke="#fb7185" stroke-width="1.8" stroke-dasharray="3 2" />' +
+                      '<path d="M 540 176 L 548 184 M 548 176 L 540 184" stroke="#fda4af" stroke-width="2.2" stroke-linecap="round" />' +
+                    '</g>' +
                     '<text id="sim-fuse-status" x="544" y="236" fill="#34d399" font-size="11" font-weight="800" text-anchor="middle">Fusible OK</text>' +
                   '</g>' +
 
@@ -356,14 +383,23 @@
 
               '<!-- Panel de Controles Interactivos -->' +
               '<div class="rounded-2xl bg-obsidian-900 border border-slate-800 p-4 sm:p-5 space-y-5">' +
-                '<div class="flex items-center justify-between gap-3">' +
+                '<div class="space-y-2.5">' +
                   '<h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-200">Controles del Circuito</h3>' +
-                  '<button type="button" id="sim-switch-btn" ' +
-                    'aria-pressed="true" ' +
-                    'data-hint-title="Botón Interruptor ON / OFF" ' +
-                    'data-hint-meaning="Abre o cierra físicamente el circuito eléctrico (equivalente a una compuerta de paso de agua)." ' +
-                    'data-hint-action="Haz clic o toca para encender o apagar el flujo de electrones." ' +
-                    'class="px-3.5 py-2 rounded-xl text-xs font-extrabold border transition flex items-center gap-2"></button>' +
+                  '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+                    '<button type="button" id="sim-switch-btn" ' +
+                      'aria-pressed="true" ' +
+                      'data-hint-title="Botón Interruptor ON / OFF" ' +
+                      'data-hint-meaning="Abre o cierra físicamente el circuito eléctrico (equivalente a una compuerta de paso de agua)." ' +
+                      'data-hint-action="Haz clic o toca para encender o apagar el flujo de electrones." ' +
+                      'class="px-3.5 py-2 rounded-xl text-xs font-extrabold border transition flex items-center justify-center gap-2"></button>' +
+
+                    '<button type="button" id="sim-fuse-reset-btn" ' +
+                      'aria-disabled="true" ' +
+                      'data-hint-title="Botón Restablecer Fusible (Protección 25 W)" ' +
+                      'data-hint-meaning="Rearma el fusible o válvula de seguridad después de que haya abierto el circuito tras 1 segundo de sobrecarga." ' +
+                      'data-hint-action="Cuando el fusible salte por sobrecarga, ajusta V o R a un rango seguro y pulsa aquí para reconectar." ' +
+                      'class="px-3.5 py-2 rounded-xl text-xs font-extrabold border transition flex items-center justify-center gap-2"></button>' +
+                  '</div>' +
                 '</div>' +
 
                 '<!-- Deslizador de Voltaje -->' +
@@ -563,7 +599,7 @@
       if (mP) {
         mP.textContent = p.p.toFixed(2) + ' W';
         mP.className = 'text-xl font-mono font-extrabold mt-0.5 ' + (
-          p.status === 'danger' ? 'text-rose-400' :
+          p.status === 'danger' || p.status === 'blown' ? 'text-rose-400' :
           p.status === 'warn' ? 'text-amber-300' : 'text-emerald-300'
         );
       }
@@ -571,22 +607,58 @@
       const eqOhm = document.getElementById('sim-live-eq-ohm');
       const eqPow = document.getElementById('sim-live-eq-power');
       if (eqOhm) {
-        eqOhm.textContent = p.isOn
-          ? 'Ley de Ohm:  I = ' + p.v.toFixed(1) + ' V ÷ ' + p.r + ' Ω = ' + p.i.toFixed(2) + ' A'
-          : 'Ley de Ohm:  Circuito ABIERTO ⇒ I = 0.00 A';
+        if (p.isBlown) {
+          eqOhm.textContent = 'Ley de Ohm:  FUSIBLE ABIERTO ⇒ I = 0.00 A (circuito protegido)';
+        } else if (!p.isOn) {
+          eqOhm.textContent = 'Ley de Ohm:  Circuito ABIERTO (OFF) ⇒ I = 0.00 A';
+        } else {
+          eqOhm.textContent = 'Ley de Ohm:  I = ' + p.v.toFixed(1) + ' V ÷ ' + p.r + ' Ω = ' + p.i.toFixed(2) + ' A';
+        }
       }
       if (eqPow) {
-        eqPow.textContent = 'Potencia:    P = ' + p.v.toFixed(1) + ' V × ' + p.i.toFixed(2) + ' A = ' + p.p.toFixed(2) + ' W';
+        eqPow.textContent = p.isBlown
+          ? 'Potencia:    P = 0.00 W (si rearmas ahora: ' + p.rawPower.toFixed(1) + ' W)'
+          : 'Potencia:    P = ' + p.v.toFixed(1) + ' V × ' + p.i.toFixed(2) + ' A = ' + p.p.toFixed(2) + ' W';
       }
 
       // Actualizar hints dinámicos de lecturas del multímetro con números reales
       const meterIEl = document.getElementById('meter-i');
       const meterPEl = document.getElementById('meter-p');
       if (meterIEl) {
-        meterIEl.setAttribute('data-hint-meaning', 'Corriente actual: ' + p.i.toFixed(2) + ' A (calculada como ' + p.v.toFixed(1) + ' V ÷ ' + p.r + ' Ω' + (p.isOn ? '' : ', pero detenida por interruptor OFF') + ').');
+        meterIEl.setAttribute(
+          'data-hint-meaning',
+          p.isBlown
+            ? 'Corriente cortada a 0.00 A porque el fusible abrió el circuito tras 1 segundo de sobrecarga.'
+            : 'Corriente actual: ' + p.i.toFixed(2) + ' A (calculada como ' + p.v.toFixed(1) + ' V ÷ ' + p.r + ' Ω' + (p.isOn ? '' : ', detenida por interruptor OFF') + ').'
+        );
       }
       if (meterPEl) {
-        meterPEl.setAttribute('data-hint-meaning', 'Potencia disipada: ' + p.p.toFixed(2) + ' W (' + p.v.toFixed(1) + ' V × ' + p.i.toFixed(2) + ' A). El límite seguro de este foco es 25 W.');
+        meterPEl.setAttribute(
+          'data-hint-meaning',
+          p.isBlown
+            ? 'Potencia actual: 0.00 W (circuito abierto por fusible). Con tus valores actuales (' + p.v.toFixed(1) + ' V y ' + p.r + ' Ω) la potencia al reconectar sería ' + p.rawPower.toFixed(1) + ' W.'
+            : 'Potencia disipada: ' + p.p.toFixed(2) + ' W (' + p.v.toFixed(1) + ' V × ' + p.i.toFixed(2) + ' A). El límite seguro es 25 W (corte tras 1 s).'
+        );
+      }
+
+      // Botón dedicado Restablecer Fusible (Panel de Controles + Banner)
+      const fuseResetBtn = document.getElementById('sim-fuse-reset-btn');
+      const bannerFuseBtn = document.getElementById('sim-banner-fuse-reset');
+      if (fuseResetBtn) {
+        fuseResetBtn.setAttribute('aria-disabled', String(!p.isBlown));
+        if (p.isBlown) {
+          fuseResetBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold border transition flex items-center justify-center gap-2 bg-amber-400 text-obsidian-950 border-amber-300 hover:bg-amber-300 shadow-neon-amber vf-danger-pulse';
+          fuseResetBtn.textContent = isWater ? '🚰 Restablecer Válvula' : '🛡️ Restablecer Fusible';
+          fuseResetBtn.setAttribute('data-hint-action', 'Pulsa para rearmar el fusible y volver a cerrar el circuito.');
+        } else {
+          fuseResetBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold border transition flex items-center justify-center gap-2 bg-obsidian-950 border-slate-700 text-slate-400 opacity-75 cursor-not-allowed';
+          fuseResetBtn.textContent = isWater ? '🚰 Válvula OK' : '🛡️ Fusible OK';
+          fuseResetBtn.setAttribute('data-hint-action', 'El fusible está intacto. Este botón se activa automáticamente si el fusible salta tras 1 s de sobrecarga.');
+        }
+      }
+      if (bannerFuseBtn) {
+        bannerFuseBtn.classList.toggle('hidden', !p.isBlown);
+        bannerFuseBtn.textContent = isWater ? '🚰 Restablecer Válvula' : '🛡️ Restablecer Fusible';
       }
 
       // 5. Fuente SVG (Batería o Bomba)
@@ -678,22 +750,43 @@
       // 9. Fusible y Tierra
       const fuseBody = document.getElementById('sim-fuse-body');
       const fuseWire = document.getElementById('sim-fuse-wire');
+      const fuseBroken = document.getElementById('sim-fuse-broken');
+      const fuseHeatBar = document.getElementById('sim-fuse-heat-bar');
       const fuseStatus = document.getElementById('sim-fuse-status');
       const gndLabel = document.getElementById('sim-ground-label');
 
-      if (fuseBody && fuseWire && fuseStatus) {
-        if (p.status === 'danger') {
+      if (p.status !== 'danger') {
+        this.overloadElapsedMs = 0;
+        if (fuseHeatBar) {
+          fuseHeatBar.setAttribute('y', '213');
+          fuseHeatBar.setAttribute('height', '0');
+        }
+      }
+
+      if (fuseBody && fuseWire && fuseBroken && fuseStatus) {
+        fuseWire.classList.toggle('hidden', p.isBlown);
+        fuseBroken.classList.toggle('hidden', !p.isBlown);
+
+        if (p.isBlown) {
           fuseBody.setAttribute('stroke', '#fb7185');
+          fuseBody.setAttribute('fill', '#2a0a16');
+          fuseStatus.textContent = isWater ? 'VÁLVULA CORTADA' : 'FUSIBLE ABIERTO';
+          fuseStatus.setAttribute('fill', '#fb7185');
+        } else if (p.status === 'danger') {
+          fuseBody.setAttribute('stroke', '#fb7185');
+          fuseBody.setAttribute('fill', '#0f172a');
           fuseWire.setAttribute('stroke', '#fb7185');
-          fuseStatus.textContent = isWater ? '¡ALIVIO!' : '¡SOBRECARGA!';
+          fuseStatus.textContent = '¡SOBRECARGA!';
           fuseStatus.setAttribute('fill', '#fb7185');
         } else if (p.status === 'warn') {
           fuseBody.setAttribute('stroke', '#fbbf24');
+          fuseBody.setAttribute('fill', '#0f172a');
           fuseWire.setAttribute('stroke', '#fbbf24');
           fuseStatus.textContent = isWater ? 'Presión Alta' : 'Carga Alta';
           fuseStatus.setAttribute('fill', '#fbbf24');
         } else {
           fuseBody.setAttribute('stroke', '#34d399');
+          fuseBody.setAttribute('fill', '#0f172a');
           fuseWire.setAttribute('stroke', '#34d399');
           fuseStatus.textContent = isWater ? 'Válvula OK' : 'Fusible OK';
           fuseStatus.setAttribute('fill', '#34d399');
@@ -712,12 +805,23 @@
       const sPct = document.getElementById('sim-power-pct');
 
       const pct = Math.min(100, Math.round((p.p / SAFE_POWER_LIMIT) * 100));
-      if (sBar) sBar.style.width = pct + '%';
-      if (sPct) sPct.textContent = Math.round((p.p / SAFE_POWER_LIMIT) * 100) + '%';
+      if (sBar) sBar.style.width = p.isBlown ? '0%' : pct + '%';
+      if (sPct) sPct.textContent = p.isBlown ? 'CORTE' : Math.round((p.p / SAFE_POWER_LIMIT) * 100) + '%';
 
       if (banner && sIcon && sTitle && sDesc && sBar) {
         banner.classList.remove('vf-danger-pulse');
-        if (p.status === 'off') {
+        if (p.status === 'blown') {
+          const stillUnsafe = p.isOn && p.rawPower > SAFE_POWER_LIMIT;
+          banner.className = 'rounded-2xl border p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-help transition bg-rose-950/70 border-rose-500/90 text-rose-100';
+          sIcon.textContent = '🛡️';
+          sTitle.textContent = isWater
+            ? 'VÁLVULA DE SEGURIDAD DISPARADA — Flujo Cortado (0.00 A)'
+            : 'FUSIBLE FUNDIDO / CIRCUITO ABIERTO — Protección Activada (0.00 A)';
+          sDesc.textContent = stillUnsafe
+            ? 'El fusible abrió el circuito tras 1 s de sobrecarga. Tus valores actuales (' + p.v.toFixed(1) + ' V, ' + p.r + ' Ω = ' + p.rawPower.toFixed(1) + ' W) siguen siendo altos: baja V o sube R y pulsa «Restablecer Fusible».'
+            : '¡Bien! Ya ajustaste valores seguros (' + p.rawPower.toFixed(1) + ' W ≤ 25 W). Ahora pulsa «Restablecer Fusible» para reactivar el circuito.';
+          sBar.className = 'h-full transition-all duration-150 bg-rose-500';
+        } else if (p.status === 'off') {
           banner.className = 'rounded-2xl border p-3.5 sm:p-4 flex items-center justify-between gap-3 cursor-help transition bg-slate-900/80 border-slate-700 text-slate-200';
           sIcon.textContent = '⏸️';
           sTitle.textContent = 'Circuito Abierto (OFF) — Flujo Detenido';
@@ -730,10 +834,11 @@
           sDesc.textContent = 'El circuito está cerrado pero no hay presión eléctrica. Sube el deslizador de Voltaje para mover las partículas.';
           sBar.className = 'h-full transition-all duration-150 bg-slate-500';
         } else if (p.status === 'danger') {
+          const remaining = Math.max(0, (FUSE_TRIP_MS - this.overloadElapsedMs) / 1000).toFixed(1);
           banner.className = 'rounded-2xl border p-3.5 sm:p-4 flex items-center justify-between gap-3 cursor-help transition bg-rose-950/60 border-rose-500/80 text-rose-100 vf-danger-pulse';
           sIcon.textContent = '🚨';
-          sTitle.textContent = '¡ALERTA DE SOBRECARGA! (' + p.p.toFixed(1) + ' W > 25 W seguros)';
-          sDesc.textContent = 'La corriente (' + p.i.toFixed(2) + ' A) sobrecalentaría el foco y los cables. Baja el Voltaje, sube la Resistencia o abre el interruptor.';
+          sTitle.textContent = '¡SOBRECARGA! (' + p.p.toFixed(1) + ' W > 25 W) — Fusible cortará en ' + remaining + ' s...';
+          sDesc.textContent = 'La corriente (' + p.i.toFixed(2) + ' A) supera el límite seguro. El fusible abrirá el circuito automáticamente tras 1 s de sobrecarga.';
           sBar.className = 'h-full transition-all duration-150 bg-rose-500';
         } else if (p.status === 'warn') {
           banner.className = 'rounded-2xl border p-3.5 sm:p-4 flex items-center justify-between gap-3 cursor-help transition bg-amber-950/40 border-amber-400/60 text-amber-100';
@@ -791,13 +896,44 @@
           }
         }
 
-        // Parpadeo de alerta en foco durante sobrecarga
-        if (p.status === 'danger') {
+        // Temporizador de disparo del fusible: abre el circuito tras 1 segundo (1000 ms) de sobrecarga
+        if (p.status === 'danger' && state.activeTab === 'simulador') {
+          self.overloadElapsedMs += dt * 1000;
+          const heatRatio = Math.min(1, self.overloadElapsedMs / FUSE_TRIP_MS);
+          const remaining = Math.max(0, (FUSE_TRIP_MS - self.overloadElapsedMs) / 1000).toFixed(1);
+
           const halo = document.getElementById('sim-bulb-halo');
           if (halo) {
-            const pulse = 0.55 + 0.4 * Math.sin(timestamp * 0.014);
+            const pulse = 0.55 + 0.4 * Math.sin(timestamp * 0.018);
             halo.setAttribute('opacity', pulse.toFixed(2));
           }
+
+          const heatBar = document.getElementById('sim-fuse-heat-bar');
+          if (heatBar) {
+            const h = Math.round(heatRatio * 66);
+            heatBar.setAttribute('y', String(213 - h));
+            heatBar.setAttribute('height', String(h));
+          }
+
+          const fuseStatus = document.getElementById('sim-fuse-status');
+          if (fuseStatus) {
+            fuseStatus.textContent = 'CORTA ' + remaining + 's';
+          }
+
+          const sTitle = document.getElementById('sim-safety-title');
+          if (sTitle) {
+            sTitle.textContent = '¡SOBRECARGA! (' + p.p.toFixed(1) + ' W > 25 W) — Fusible cortará en ' + remaining + ' s...';
+          }
+
+          if (self.overloadElapsedMs >= FUSE_TRIP_MS) {
+            self.overloadElapsedMs = 0;
+            global.VoltioFacil.State.updateSimulator({
+              fuseBlown: true,
+              presetNote: '🛡️ ¡Protección activada! El fusible abrió el circuito tras 1 segundo de sobrecarga (>25 W). Ajusta V o R y pulsa «Restablecer Fusible».'
+            });
+          }
+        } else if (p.status !== 'danger') {
+          self.overloadElapsedMs = 0;
         }
 
         self.rafId = global.requestAnimationFrame(step);
@@ -806,6 +942,7 @@
     },
 
     bindEvents: function () {
+      const self = this;
       const State = global.VoltioFacil.State;
 
       document.addEventListener('input', function (e) {
@@ -842,11 +979,26 @@
           });
           return;
         }
+        if (e.target.closest('#sim-fuse-reset-btn') || e.target.closest('#sim-banner-fuse-reset') || e.target.closest('#svg-fuse')) {
+          const simState = State.get().simulator;
+          if (!simState.fuseBlown) return;
+          self.overloadElapsedMs = 0;
+          const check = self.computePhysics(Object.assign({}, simState, { fuseBlown: false }));
+          State.updateSimulator({
+            fuseBlown: false,
+            presetNote: check.status === 'danger'
+              ? '⚠️ Fusible restablecido, pero la sobrecarga continúa (' + check.p.toFixed(1) + ' W > 25 W): volverá a abrir el circuito en 1 segundo.'
+              : '🛡️ Fusible restablecido correctamente. El circuito vuelve a operar en zona segura.'
+          });
+          return;
+        }
         if (e.target.closest('#sim-reset-btn')) {
+          self.overloadElapsedMs = 0;
           State.updateSimulator({
             voltage: 9,
             resistance: 18,
             switchOn: true,
+            fuseBlown: false,
             presetNote: 'Laboratorio restablecido a valores iniciales seguros (9 V, 18 Ω).'
           });
           return;
@@ -856,23 +1008,33 @@
         if (presetBtn) {
           const key = presetBtn.getAttribute('data-sim-preset');
           const presets = {
-            aa: { voltage: 1.5, resistance: 10, switchOn: true, presetNote: 'Preset Pila AA: empuje suave de 1.5 V, corriente tranquila (0.15 A) y 0.23 W.' },
-            usb: { voltage: 5, resistance: 10, switchOn: true, presetNote: 'Preset Cargador USB: 5 V constantes entregando 0.50 A y 2.50 W seguros.' },
-            car: { voltage: 12, resistance: 12, switchOn: true, presetNote: 'Preset Batería de Auto: 12 V con 12 Ω producen exactamente 1.00 A y 12 W.' },
-            overload: { voltage: 20, resistance: 3, switchOn: true, presetNote: '⚠️ Preset Sobrecarga: 20 V con apenas 3 Ω disparan 6.67 A y 133.3 W (muy por encima de 25 W).' }
+            aa: { voltage: 1.5, resistance: 10, switchOn: true, fuseBlown: false, presetNote: 'Preset Pila AA: empuje suave de 1.5 V, corriente tranquila (0.15 A) y 0.23 W.' },
+            usb: { voltage: 5, resistance: 10, switchOn: true, fuseBlown: false, presetNote: 'Preset Cargador USB: 5 V constantes entregando 0.50 A y 2.50 W seguros.' },
+            car: { voltage: 12, resistance: 12, switchOn: true, fuseBlown: false, presetNote: 'Preset Batería de Auto: 12 V con 12 Ω producen exactamente 1.00 A y 12 W.' },
+            overload: { voltage: 20, resistance: 3, switchOn: true, fuseBlown: false, presetNote: '⚠️ Preset Sobrecarga: 20 V con 3 Ω superan los 25 W; observa cómo el fusible corta el circuito tras 1 segundo.' }
           };
           if (presets[key]) {
+            self.overloadElapsedMs = 0;
             State.updateSimulator(presets[key]);
           }
         }
       });
 
-      // Permitir activar el interruptor SVG también con Enter o Espacio en teclado
+      // Permitir activar el interruptor SVG y el fusible SVG también con Enter o Espacio en teclado
       document.addEventListener('keydown', function (e) {
-        if ((e.key === 'Enter' || e.key === ' ') && document.activeElement && document.activeElement.id === 'svg-switch') {
-          e.preventDefault();
-          const curr = State.get().simulator.switchOn;
-          State.updateSimulator({ switchOn: !curr });
+        if ((e.key === 'Enter' || e.key === ' ') && document.activeElement) {
+          if (document.activeElement.id === 'svg-switch') {
+            e.preventDefault();
+            const curr = State.get().simulator.switchOn;
+            State.updateSimulator({ switchOn: !curr });
+          } else if (document.activeElement.id === 'svg-fuse') {
+            const simState = State.get().simulator;
+            if (simState.fuseBlown) {
+              e.preventDefault();
+              self.overloadElapsedMs = 0;
+              State.updateSimulator({ fuseBlown: false });
+            }
+          }
         }
       });
     }

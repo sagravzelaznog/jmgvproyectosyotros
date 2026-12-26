@@ -30,6 +30,7 @@ const nextConfig: NextConfig = {
               "img-src 'self' data: blob: https: http:",
               // Iframes permitidos
               "frame-src 'self'" +
+                " https://linuxfacil-conocer.vercel.app https://linuxfacil-conocer-sagravzelaznogs-projects.vercel.app" +
                 " https://www.geogebra.org https://geogebra.org" +
                 " https://www.paypal.com https://c.paypal.com" +
                 " https://www.youtube.com https://player.vimeo.com" +

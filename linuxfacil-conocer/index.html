@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terminal Core &gt;_ · LinuxFácil Lab (Edición CONOCER)</title>
+  <meta name="description" content="Aplicación web educativa interactiva y responsiva para aprender nociones básicas de GNU/Linux con analogías cotidianas, simulador de terminal seguro y alineación normativa CONOCER EC0050, EC0301, EC0019 y EC0336.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            terminal: {
+              deep: '#070d19',
+              base: '#0f172a',
+              surface: '#162033',
+              elevated: '#1e293b'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- ======================================================================
+       BANNER DE MODO HINTS / RAYOS X (Visible solo cuando Rayos X está activo)
+       ====================================================================== -->
+  <div id="xray-banner" class="hidden sticky top-0 z-50 bg-amber-400 text-slate-950 px-4 py-2 text-xs sm:text-sm font-semibold shadow-lg">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span aria-hidden="true">🔍</span>
+        <span><strong>Modo Hints / Rayos X ACTIVO:</strong> Toca o haz clic en cualquier ícono, pestaña o botón para ver qué significa y qué hace antes de ejecutarlo.</span>
+      </div>
+      <button id="btn-exit-xray"
+              type="button"
+              class="px-3 py-1 rounded-lg bg-slate-950 text-amber-300 hover:bg-slate-800 transition text-xs font-bold"
+              data-hint-title="Salir del Modo Rayos X"
+              data-hint-meaning="Desactiva el inspector táctil de ayuda para volver a usar los botones con un solo toque."
+              data-hint-action="Regresa la aplicación al funcionamiento normal.">
+        Desactivar Rayos X ✕
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       CABECERA GLOBAL RESPONSIVA (APP SHELL)
+       ====================================================================== -->
+  <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+
+      <!-- Identidad Terminal Core -->
+      <button id="brand-logo"
+              type="button"
+              class="flex items-center gap-2.5 text-left group rounded-xl px-2 py-1 hover:bg-slate-900/80 transition"
+              data-hint-title="Identidad Terminal Core &gt;_"
+              data-hint-meaning="Logotipo oficial del entorno educativo LinuxFácil Lab, evolucionado del anteproyecto Terminal Core (JMGVPTEL) bajo estándares CONOCER."
+              data-hint-action="Haz clic para volver en cualquier momento a la portada de Bienvenida y Guía del Curso.">
+        <span class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center font-mono-code font-bold text-emerald-400 text-base shadow-inner">
+          &gt;<span class="caret-blink">_</span>
+        </span>
+        <div>
+          <div class="font-bold text-sm sm:text-base tracking-tight text-slate-100 leading-tight">
+            Terminal Core <span class="text-sky-400 font-mono-code">LinuxFácil</span>
+          </div>
+          <div class="text-[11px] text-slate-400 leading-tight">
+            CONOCER · EC0050 · EC0301 · EC0019 · EC0336
+          </div>
+        </div>
+      </button>
+
+      <!-- Controles globales de usabilidad y seguimiento -->
+      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+
+        <!-- Botón Global Modo Hints / Rayos X (Obligatorio Móvil + Desktop) -->
+        <button id="btn-hint-mode"
+                type="button"
+                aria-pressed="false"
+                class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-400/50 bg-amber-500/10 text-amber-300 hover:bg-amber-400/20 transition text-xs sm:text-sm font-semibold"
+                data-hint-title="Modo Hints / Rayos X (Alt+H)"
+                data-hint-meaning="Inspector interactivo pensado para móvil, tablet y principiantes: resalta cada botón, pestaña e ícono de la pantalla."
+                data-hint-action="Actívalo para tocar cualquier elemento y leer su significado y acción antes de ejecutarlo.">
+          <span aria-hidden="true">🔍</span>
+          <span class="xray-label">Modo Hints</span>
+        </button>
+
+        <!-- Indicador de Progreso Global -->
+        <button id="global-progress-pill"
+                type="button"
+                class="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-900/90 hover:border-sky-400/60 transition text-xs sm:text-sm"
+                data-hint-title="Indicador de Progreso Global"
+                data-hint-meaning="Mide en tiempo real tu avance acumulado: confirmación EC0019, conceptos Linux, retos en terminal y las 4 evaluaciones."
+                data-hint-action="Haz clic para abrir el desglose detallado por componente y exportar tu expediente JSON.">
+          <span aria-hidden="true">📊</span>
+          <span class="hidden sm:inline text-slate-300">Avance:</span>
+          <span id="global-progress-text" class="font-mono-code font-bold text-emerald-400">0%</span>
+        </button>
+
+        <!-- Perfil del Participante (EC0019) -->
+        <button id="student-badge"
+                type="button"
+                class="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-900/90 hover:border-emerald-400/60 transition text-xs sm:text-sm"
+                data-hint-title="Perfil del Participante (EC0019)"
+                data-hint-meaning="Muestra tu nombre registrado en este navegador y un punto verde cuando tu acceso y guía están confirmados."
+                data-hint-action="Abre el formulario local para actualizar tu nombre, grupo, correo y distribución Linux preferida.">
+          <span id="header-access-dot" class="w-2 h-2 rounded-full bg-amber-400" aria-hidden="true"></span>
+          <span aria-hidden="true">👤</span>
+          <span id="header-student-name" class="max-w-[110px] sm:max-w-[150px] truncate text-slate-200 font-medium">Invitado</span>
+        </button>
+
+        <!-- Insignia Admin (Visible solo para cuenta administradora de la plataforma) -->
+        <span id="header-admin-badge"
+              class="hidden px-2.5 py-1 rounded-xl border border-indigo-400/50 bg-indigo-500/15 text-indigo-300 text-xs font-bold"
+              data-hint-title="Cuenta Administradora Activa"
+              data-hint-meaning="Has iniciado sesión con la cuenta administradora de tu plataforma en línea (acceso total sin caducidad)."
+              data-hint-action="Indicador de sesión privilegiada vinculada a Firebase.">
+          🛡️ Admin
+        </span>
+
+        <!-- Cerrar Sesión Firebase -->
+        <button id="btn-auth-logout"
+                type="button"
+                class="hidden px-3 py-1.5 rounded-xl border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 transition text-xs font-semibold"
+                data-hint-title="Cerrar Sesión de la Plataforma"
+                data-hint-meaning="Cierra tu sesión de credencial unificada Firebase en este navegador."
+                data-hint-action="Desconecta tu cuenta y muestra nuevamente la pantalla de acceso.">
+          Salir ↪
+        </button>
+
+        <!-- Centro de Ayuda Rápida -->
+        <button id="btn-quick-help"
+                type="button"
+                class="w-9 h-9 rounded-xl border border-slate-700 bg-slate-900/90 hover:border-sky-400/60 text-sky-300 flex items-center justify-center transition text-sm font-bold"
+                aria-label="Centro de Ayuda Rápida"
+                data-hint-title="Centro de Ayuda Rápida"
+                data-hint-meaning="Guía exprés de atajos de teclado, cómo usar los Hints en PC/móvil y principios de usabilidad EC0050."
+                data-hint-action="Abre la ventana emergente de ayuda rápida y soporte al participante.">
+          ❓
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de progreso delgada estilo Terminal Core -->
+    <div class="w-full h-1 bg-slate-900 overflow-hidden"
+         data-hint-title="Barra Visual de Avance del Curso"
+         data-hint-meaning="Representación gráfica continua de tu progreso del 0% al 100% en las competencias básicas de Linux."
+         data-hint-action="Crece automáticamente al confirmar tu acceso, completar conceptos, superar retos y presentar evaluaciones.">
+      <div id="global-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 via-sky-400 to-amber-400 transition-all duration-500" style="width: 0%;"></div>
+    </div>
+
+    <!-- Navegación Principal por Pestañas (Scroll táctil horizontal en móvil) -->
+    <nav aria-label="Navegación principal del curso" class="max-w-7xl mx-auto px-3 sm:px-6 py-2">
+      <div role="tablist" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <button id="nav-guia"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                data-view="guia"
+                class="nav-tab is-active shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800/80 hover:text-white"
+                data-hint-title="Pestaña: Bienvenida y Guía"
+                data-hint-meaning="Encuadre oficial del curso (EC0050/EC0019): objetivos, mapa de navegación, calendario, requisitos, estudio independiente y fuentes."
+                data-hint-action="Muestra la portada de inicio y la Guía del Usuario completa.">
+          <span aria-hidden="true">🧭</span><span>Guía del Curso</span>
+        </button>
+
+        <button id="nav-aprende"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-view="aprende"
+                class="nav-tab shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800/80 hover:text-white"
+                data-hint-title="Pestaña: Aprende Linux"
+                data-hint-meaning="Módulos interactivos de lo simple a lo complejo con el interruptor Modo Linux ↔ Modo Vida Diaria y explorador FHS."
+                data-hint-action="Abre las 10 lecciones esenciales con analogías cotidianas y árbol de directorios interactivo.">
+          <span aria-hidden="true">🐧</span><span>Aprende Linux</span>
+        </button>
+
+        <button id="nav-terminal"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-view="terminal"
+                class="nav-tab shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800/80 hover:text-white"
+                data-hint-title="Pestaña: Simulador Terminal"
+                data-hint-meaning="Consola GNU/Linux virtual 100% segura en memoria para practicar comandos reales sin riesgo de dañar tu computadora."
+                data-hint-action="Abre la terminal interactiva, los retos guiados y la calculadora visual de permisos rwx.">
+          <span aria-hidden="true">💻</span><span>Simulador Terminal</span>
+        </button>
+
+        <button id="nav-evaluaciones"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-view="evaluaciones"
+                class="nav-tab shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800/80 hover:text-white"
+                data-hint-title="Pestaña: Evaluaciones CONOCER"
+                data-hint-meaning="Reúne las 4 evaluaciones obligatorias del estándar EC0050: Diagnóstica, Formativa, Final aleatoria y Satisfacción."
+                data-hint-action="Abre el centro de pruebas con cronómetro, límite de intentos, retroalimentación y dictamen.">
+          <span aria-hidden="true">📝</span><span>Evaluaciones</span>
+        </button>
+
+        <button id="nav-comunidad"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-view="comunidad"
+                class="nav-tab shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800/80 hover:text-white"
+                data-hint-title="Pestaña: Tutoría y Recursos (EC0336)"
+                data-hint-meaning="Herramientas digitales de apoyo: foro/chat/wiki simulados, búsqueda confiable con palabras clave y guía VirtualBox / Live USB."
+                data-hint-action="Abre los espacios de colaboración y la guía segura de software y periféricos.">
+          <span aria-hidden="true">🌐</span><span>Tutoría y Recursos</span>
+        </button>
+
+        <button id="nav-docente"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-view="docente"
+                class="nav-tab shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800/80 hover:text-white"
+                data-hint-title="Pestaña: Panel Docente / Tutor"
+                data-hint-meaning="Paquete documental normativo CONOCER (EC0301, EC0019, EC0336) alimentado automáticamente con el avance del curso."
+                data-hint-action="Abre Carta Descriptiva, Manuales e Informes de Tutoría y Asesoría listos para imprimir o exportar.">
+          <span aria-hidden="true">🎓</span><span>Panel Docente</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ======================================================================
+       CONTENIDO PRINCIPAL (VISTAS)
+       ====================================================================== -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-8 space-y-8">
+
+    <!-- ====================================================================
+         VISTA 1: BIENVENIDA Y GUÍA DEL CURSO (EC0050 / EC0019 / EC0301)
+         ==================================================================== -->
+    <section id="view-guia" class="app-view space-y-6" aria-labelledby="guia-heading">
+
+      <!-- Hero de Bienvenida + Confirmación de Acceso EC0019 -->
+      <div class="surface-card rounded-2xl p-5 sm:p-8 relative overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-8 space-y-4">
+            <div class="inline-flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full text-xs font-mono-code font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
+                    data-hint-title="Sello de Ruta Progresiva (EC0301)"
+                    data-hint-meaning="Indica que este curso inicia desde cero con lenguaje sencillo y avanza paso a paso hasta comandos reales y el puente a informática forense."
+                    data-hint-action="Elemento informativo: sigue las tarjetas en orden numérico.">
+                De Cero a Terminal · EC0301
+              </span>
+              <span class="px-2.5 py-1 rounded-full text-xs font-mono-code font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30"
+                    data-hint-title="Garantía 100% Elementos con Hint"
+                    data-hint-meaning="Cada ícono, botón, pestaña y comando incluye una explicación clara al pasar el cursor o usar el Modo Rayos X."
+                    data-hint-action="Prueba pasar el mouse sobre cualquier botón o activa Modo Hints arriba.">
+                100% Hints Interactivos
+              </span>
+              <span class="px-2.5 py-1 rounded-full text-xs font-mono-code font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30"
+                    data-hint-title="Distribución de Referencia"
+                    data-hint-meaning="Basado en la familia Debian (Ubuntu, Linux Mint y Kali Linux del anteproyecto original Terminal Core)."
+                    data-hint-action="Los comandos aprendidos funcionan igual en Ubuntu, Mint, Debian y Kali Linux.">
+                Familia Debian · Ubuntu / Mint / Kali
+              </span>
+            </div>
+
+            <h1 id="guia-heading" class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+              ¡Bienvenido/a, <span id="welcome-student-name" class="text-emerald-400">Participante</span>! Domina las nociones básicas de <span class="text-sky-400">GNU/Linux</span> sin miedo.
+            </h1>
+
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+              Esta aplicación integra el anteproyecto <strong class="text-slate-100">Terminal Core &gt;_</strong> (Especialidad de Informática, Programación y Tecnología) con una ruta amigable diseñada bajo los estándares <strong class="text-emerald-300">CONOCER EC0050, EC0301, EC0019 y EC0336</strong>. Aprenderás cada concepto en <strong class="text-sky-300">3 capas</strong>: definición técnica clara, analogía de la vida diaria y práctica 100% segura en una terminal virtual.
+            </p>
+
+            <!-- Acciones principales de Encuadre EC0019 / EC0050 -->
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button id="btn-confirm-access"
+                      type="button"
+                      class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-emerald-950/50"
+                      data-hint-title="Confirmar Acceso y Recepción de Guía (EC0019)"
+                      data-hint-meaning="Cumple el criterio de tutoría en línea EC0019: registra que accediste correctamente a la plataforma y recibiste la información del curso."
+                      data-hint-action="Haz clic para registrar tu confirmación oficial (si aún no pusiste tu nombre, te pedirá ingresarlo primero).">
+                <span>✅</span><span>Confirmar Acceso y Recepción de Guía</span>
+              </button>
+
+              <button id="btn-start-diag"
+                      type="button"
+                      data-goto-view="evaluaciones"
+                      class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-sky-400/50 bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 font-semibold text-sm transition"
+                      data-hint-title="Ir a Evaluación Diagnóstica"
+                      data-hint-meaning="Cuestionario breve inicial (sin calificación punitiva) para detectar tus conocimientos previos y expectativas (EC0050)."
+                      data-hint-action="Abre directamente la pestaña de Evaluaciones para comenzar el diagnóstico.">
+                <span>🚀</span><span>Evaluación Diagnóstica</span>
+              </button>
+
+              <button id="btn-go-aprende-hero"
+                      type="button"
+                      data-goto-view="aprende"
+                      class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-600 bg-slate-800/80 hover:border-emerald-400/60 text-slate-100 font-semibold text-sm transition"
+                      data-hint-title="Comenzar Lecciones de Linux"
+                      data-hint-meaning="Acceso directo a los 10 conceptos fundamentales de Linux explicados en Modo Linux y Modo Vida Diaria."
+                      data-hint-action="Cambia a la pestaña Aprende Linux para iniciar el Nivel 1 (Fundamentos).">
+                <span>🐧</span><span>Explorar Conceptos</span>
+              </button>
+            </div>
+            <p id="confirm-access-status" class="text-xs text-amber-300 mt-2">
+              Paso obligatorio EC0019: confirma que leíste los objetivos, calendario y guía de navegación.
+            </p>
+          </div>
+
+          <!-- Tarjeta Lateral: Principios de Usabilidad y Cómo Usar los Hints -->
+          <aside class="lg:col-span-4 rounded-2xl bg-slate-950/80 border border-slate-800 p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
+                <span aria-hidden="true">💡</span> Cómo usar los Hints
+              </h2>
+              <span class="text-[11px] font-mono-code text-slate-400">EC0050 · Usabilidad</span>
+            </div>
+            <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300">
+              <li class="flex items-start gap-2">
+                <span class="text-sky-400 font-bold" aria-hidden="true">🖱️</span>
+                <span><strong class="text-white">En computadora:</strong> pasa el cursor o navega con <code class="font-mono-code text-emerald-300">Tab</code> sobre cualquier botón o ícono para leer qué significa y qué hace.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-amber-400 font-bold" aria-hidden="true">📱</span>
+                <span><strong class="text-white">En celular o tablet:</strong> presiona <strong class="text-amber-300">🔍 Modo Hints</strong> arriba. Luego toca cualquier ícono para inspeccionarlo sin miedo antes de ejecutarlo.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-400 font-bold" aria-hidden="true">🛡️</span>
+                <span><strong class="text-white">Cero riesgo:</strong> el simulador corre en memoria dentro de tu navegador; nunca modifica archivos reales de tu equipo.</span>
+              </li>
+            </ul>
+            <div class="pt-2 border-t border-slate-800 grid grid-cols-3 gap-2 text-center">
+              <div class="rounded-lg bg-slate-900/90 p-2 border border-slate-800"
+                   data-hint-title="Principio de Eficacia (EC0050)"
+                   data-hint-meaning="Grado en que la app te permite alcanzar exactamente los objetivos de aprendizaje de Linux con precisión."
+                   data-hint-action="Se verifica mediante prácticas guiadas y evaluaciones con retroalimentación inmediata.">
+                <div class="text-emerald-400 font-bold text-xs">Eficacia</div>
+                <div class="text-[11px] text-slate-400">Metas claras</div>
+              </div>
+              <div class="rounded-lg bg-slate-900/90 p-2 border border-slate-800"
+                   data-hint-title="Principio de Eficiencia (EC0050)"
+                   data-hint-meaning="Aprovechamiento óptimo de tu tiempo mediante navegación directa, atajos, chips de comandos y Hints contextuales."
+                   data-hint-action="Reduce los errores por incertidumbre al explicar cada control antes de usarlo.">
+                <div class="text-sky-400 font-bold text-xs">Eficiencia</div>
+                <div class="text-[11px] text-slate-400">Menos clics</div>
+              </div>
+              <div class="rounded-lg bg-slate-900/90 p-2 border border-slate-800"
+                   data-hint-title="Principio de Satisfacción (EC0050)"
+                   data-hint-meaning="Experiencia cómoda, contraste visual amigable, analogías cotidianas y evaluación de satisfacción al cierre."
+                   data-hint-action="Tu opinión en la Evaluación 4 retroalimenta la mejora continua del curso.">
+                <div class="text-amber-400 font-bold text-xs">Satisfacción</div>
+                <div class="text-[11px] text-slate-400">Alto contraste</div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- ==================================================================
+           ENCUADRE Y PLAN GENERAL: OBJETIVOS NORMATIVOS (EC0050 + EC0301)
+           ================================================================== -->
+      <div class="surface-card rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+              <span aria-hidden="true">🎯</span> Plan General y Objetivos de Aprendizaje
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400">Redactados con sujeto, acción, objeto, condición de operación y nivel de ejecución (EC0050 / EC0301).</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono-code text-sky-300"
+                data-hint-title="Duración Total del Curso"
+                data-hint-meaning="Tiempo total estimado combinando lectura interactiva, laboratorio en terminal y las 4 evaluaciones."
+                data-hint-action="Planifica entre 6 y 8 horas distribuidas en 5 sesiones cortas a tu ritmo.">
+            ⏱️ Duración estimada: 6–8 horas (5 módulos)
+          </span>
+        </div>
+
+        <!-- Objetivo General -->
+        <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-4">
+          <div class="text-xs font-mono-code uppercase tracking-wider text-emerald-300 font-bold mb-1">Objetivo General</div>
+          <p class="text-sm sm:text-base text-slate-100 leading-relaxed">
+            Al finalizar el curso, <strong>el participante</strong> aplicará los conceptos fundamentales de arquitectura, navegación del sistema de archivos, administración de permisos, gestión de paquetes y control básico de procesos en <strong>GNU/Linux</strong>, utilizando el simulador seguro de terminal y guías interactivas de referencia, con al menos <strong>80% de precisión</strong> en las tareas prácticas y evaluación final, demostrando responsabilidad, perseverancia y manejo ético del sistema.
+          </p>
+        </div>
+
+        <!-- Objetivos Particulares y Específicos (3 Dominios EC0301) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <article class="rounded-xl bg-slate-900/80 border border-slate-800 p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-400">1. Dominio Cognitivo</span>
+              <span class="text-xs font-mono-code text-slate-500">Comprender</span>
+            </div>
+            <h3 class="font-bold text-slate-100 text-sm">Arquitectura, FHS y Seguridad</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Identificará la función del Kernel, distribuciones (Ubuntu/Mint/Debian/Kali), la jerarquía raíz (<code class="font-mono-code text-emerald-300">/</code>), rutas absolutas/relativas y permisos <code class="font-mono-code text-amber-300">rwx</code>, relacionando cada concepto técnico con una analogía cotidiana sin errores conceptuales.
+            </p>
+          </article>
+
+          <article class="rounded-xl bg-slate-900/80 border border-slate-800 p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">2. Dominio Psicomotriz</span>
+              <span class="text-xs font-mono-code text-slate-500">Ejecutar</span>
+            </div>
+            <h3 class="font-bold text-slate-100 text-sm">Operación en Terminal (CLI)</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Ejecutará comandos esenciales (<code class="font-mono-code text-emerald-300">pwd</code>, <code class="font-mono-code text-emerald-300">ls</code>, <code class="font-mono-code text-emerald-300">cd</code>, <code class="font-mono-code text-emerald-300">mkdir</code>, <code class="font-mono-code text-emerald-300">touch</code>, <code class="font-mono-code text-emerald-300">cat</code>, <code class="font-mono-code text-emerald-300">cp</code>, <code class="font-mono-code text-emerald-300">mv</code>, <code class="font-mono-code text-emerald-300">rm</code>, <code class="font-mono-code text-amber-300">sudo</code>, <code class="font-mono-code text-amber-300">chmod</code>) en la terminal simulada para resolver 6 retos guiados verificados automáticamente.
+            </p>
+          </article>
+
+          <article class="rounded-xl bg-slate-900/80 border border-slate-800 p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-400">3. Dominio Afectivo</span>
+              <span class="text-xs font-mono-code text-slate-500">Valorar</span>
+            </div>
+            <h3 class="font-bold text-slate-100 text-sm">Ética y Actitudes CONOCER</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Asumirá una conducta ética y ordenada frente a comandos destructivos (<code class="font-mono-code text-rose-300">rm</code>, <code class="font-mono-code text-amber-300">sudo</code>), practicando las 4 actitudes de tutoría EC0019: <strong>Cooperación, Perseverancia, Responsabilidad y Tolerancia</strong>.
+            </p>
+          </article>
+        </div>
+      </div>
+
+      <!-- ==================================================================
+           MAPA DE NAVEGACIÓN INTERACTIVO (EC0050)
+           ================================================================== -->
+      <div class="surface-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+            <span aria-hidden="true">🗺️</span> Mapa de Navegación del Curso (Ruta de lo Simple a lo Complejo)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400">Haz clic en cualquier estación para saltar directamente a esa herramienta.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <button type="button"
+                  data-goto-view="evaluaciones"
+                  class="nav-map-node surface-card-hover text-left rounded-xl bg-slate-900/90 border border-slate-700 p-4 space-y-1.5"
+                  data-hint-title="Estación 1: Diagnóstico Inicial"
+                  data-hint-meaning="Identifica tu punto de partida en Linux y expectativas antes de comenzar las lecciones."
+                  data-hint-action="Haz clic para abrir la Evaluación Diagnóstica.">
+            <div class="flex items-center justify-between">
+              <span class="text-xl" aria-hidden="true">1️⃣</span>
+              <span class="text-[11px] font-mono-code text-sky-400">Inicio</span>
+            </div>
+            <div class="font-bold text-sm text-white">Diagnóstico</div>
+            <p class="text-xs text-slate-400">Mide conocimientos previos sin penalización.</p>
+          </button>
+
+          <button type="button"
+                  data-goto-view="aprende"
+                  class="nav-map-node surface-card-hover text-left rounded-xl bg-slate-900/90 border border-slate-700 p-4 space-y-1.5"
+                  data-hint-title="Estación 2: Conceptos Duales y FHS"
+                  data-hint-meaning="10 conceptos clave con interruptor Modo Linux ↔ Vida Diaria y explorador de carpetas raíz."
+                  data-hint-action="Haz clic para abrir los módulos interactivos de aprendizaje.">
+            <div class="flex items-center justify-between">
+              <span class="text-xl" aria-hidden="true">2️⃣</span>
+              <span class="text-[11px] font-mono-code text-emerald-400">Desarrollo</span>
+            </div>
+            <div class="font-bold text-sm text-white">Aprende Linux</div>
+            <p class="text-xs text-slate-400">Definición clara + analogía cotidiana + árbol /.</p>
+          </button>
+
+          <button type="button"
+                  data-goto-view="terminal"
+                  class="nav-map-node surface-card-hover text-left rounded-xl bg-slate-900/90 border border-slate-700 p-4 space-y-1.5"
+                  data-hint-title="Estación 3: Laboratorio Terminal JS"
+                  data-hint-meaning="Práctica real en consola segura con sistema de archivos en memoria, chips de comandos y calculadora chmod."
+                  data-hint-action="Haz clic para abrir el Simulador de Terminal Linux.">
+            <div class="flex items-center justify-between">
+              <span class="text-xl" aria-hidden="true">3️⃣</span>
+              <span class="text-[11px] font-mono-code text-emerald-400">Práctica</span>
+            </div>
+            <div class="font-bold text-sm text-white">Simulador CLI</div>
+            <p class="text-xs text-slate-400">Retos guiados verificados en tiempo real.</p>
+          </button>
+
+          <button type="button"
+                  data-goto-view="evaluaciones"
+                  class="nav-map-node surface-card-hover text-left rounded-xl bg-slate-900/90 border border-slate-700 p-4 space-y-1.5"
+                  data-hint-title="Estación 4: Evaluación Final y Dictamen"
+                  data-hint-meaning="Prueba sumativa aleatoria con clave ponderada, encuesta de satisfacción y dictamen EC0019."
+                  data-hint-action="Haz clic para ir al módulo de evaluaciones y obtener tu dictamen.">
+            <div class="flex items-center justify-between">
+              <span class="text-xl" aria-hidden="true">4️⃣</span>
+              <span class="text-[11px] font-mono-code text-amber-400">Cierre</span>
+            </div>
+            <div class="font-bold text-sm text-white">Cierre y Dictamen</div>
+            <p class="text-xs text-slate-400">Evaluación final + satisfacción + comparativo.</p>
+          </button>
+
+          <button type="button"
+                  data-goto-view="comunidad"
+                  class="nav-map-node surface-card-hover text-left rounded-xl bg-slate-900/90 border border-slate-700 p-4 space-y-1.5"
+                  data-hint-title="Estación 5: Tutoría, VM y Puente Forense"
+                  data-hint-meaning="Foro simulado, búsqueda con palabras clave, guía VirtualBox/Live USB y enlace al anteproyecto Terminal Core."
+                  data-hint-action="Haz clic para abrir Tutoría y Recursos Digitales EC0336.">
+            <div class="flex items-center justify-between">
+              <span class="text-xl" aria-hidden="true">5️⃣</span>
+              <span class="text-[11px] font-mono-code text-sky-400">EC0336</span>
+            </div>
+            <div class="font-bold text-sm text-white">Tutoría y VM</div>
+            <p class="text-xs text-slate-400">Colaboración, búsqueda oficial y VirtualBox.</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================================================================
+           CALENDARIO DE ACTIVIDADES + GUÍA DE ESTUDIO INDEPENDIENTE (EC0019)
+           ================================================================== -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Calendario de Actividades (Desplegable) -->
+        <div class="surface-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <span aria-hidden="true">📅</span> Calendario y Tiempos Sugeridos
+              </h2>
+              <p class="text-xs text-slate-400">Planeación gradual con momentos didácticos (EC0019 / EC0301).</p>
+            </div>
+            <button id="btn-toggle-calendar"
+                    type="button"
+                    aria-expanded="true"
+                    class="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:border-sky-400/60 text-xs font-semibold text-slate-200 flex items-center gap-1.5"
+                    data-hint-title="Mostrar u Ocultar Calendario"
+                    data-hint-meaning="Controla la visibilidad de la tabla cronológica de actividades, duraciones y entregables."
+                    data-hint-action="Haz clic para expandir o contraer el cronograma sugerido.">
+              <span>Ver/Ocultar</span> <span class="toggle-chevron">▲</span>
+            </button>
+          </div>
+
+          <div id="calendar-panel" class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-700 text-slate-400 text-[11px] uppercase">
+                  <th class="py-2 pr-2">Sesión</th>
+                  <th class="py-2 pr-2">Tema / Momento</th>
+                  <th class="py-2 pr-2">Tiempo</th>
+                  <th class="py-2">Entregable</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 text-slate-300">
+                <tr>
+                  <td class="py-2.5 pr-2 font-mono-code text-emerald-400 font-semibold">S0</td>
+                  <td class="py-2.5 pr-2">Encuadre, Guía y Diagnóstico</td>
+                  <td class="py-2.5 pr-2 whitespace-nowrap">45 min</td>
+                  <td class="py-2.5 text-xs text-sky-300">Confirmación EC0019 + Eval. 1</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-2 font-mono-code text-emerald-400 font-semibold">S1</td>
+                  <td class="py-2.5 pr-2">SO, Kernel, Distros y Shell vs. GUI</td>
+                  <td class="py-2.5 pr-2 whitespace-nowrap">1.5 h</td>
+                  <td class="py-2.5 text-xs text-sky-300">Conceptos 1–3 + Prompt</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-2 font-mono-code text-emerald-400 font-semibold">S2</td>
+                  <td class="py-2.5 pr-2">Árbol Raíz (/), Rutas y Navegación</td>
+                  <td class="py-2.5 pr-2 whitespace-nowrap">1.5 h</td>
+                  <td class="py-2.5 text-xs text-sky-300">Explorador FHS + Retos 1–3</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-2 font-mono-code text-emerald-400 font-semibold">S3</td>
+                  <td class="py-2.5 pr-2">Usuarios, <code class="font-mono-code">sudo</code>, Permisos <code class="font-mono-code">rwx</code>, <code class="font-mono-code">apt</code> y Procesos</td>
+                  <td class="py-2.5 pr-2 whitespace-nowrap">2.0 h</td>
+                  <td class="py-2.5 text-xs text-sky-300">Calculadora Octal + Retos 4–6</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-2 font-mono-code text-amber-400 font-semibold">S4</td>
+                  <td class="py-2.5 pr-2">Cierre, Evaluación Final y Puente a VM/Kali</td>
+                  <td class="py-2.5 pr-2 whitespace-nowrap">1.5 h</td>
+                  <td class="py-2.5 text-xs text-amber-300">Eval. Final + Satisfacción + Dictamen</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Sugerencias de Estudio Independiente y Actitudes (EC0019) -->
+        <div class="surface-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <span aria-hidden="true">🧠</span> Estudio Independiente y Actitudes
+              </h2>
+              <p class="text-xs text-slate-400">Autogestión recomendada por la tutoría en línea (EC0019).</p>
+            </div>
+            <button id="btn-study-tips"
+                    type="button"
+                    aria-expanded="true"
+                    class="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:border-emerald-400/60 text-xs font-semibold text-slate-200 flex items-center gap-1.5"
+                    data-hint-title="Mostrar u Ocultar Guía de Estudio"
+                    data-hint-meaning="Expande o contrae tu checklist de hábitos de estudio autónomo y los 4 valores actitudinales."
+                    data-hint-action="Haz clic para alternar la vista de recomendaciones de estudio independiente.">
+              <span>Ver/Ocultar</span> <span class="toggle-chevron">▲</span>
+            </button>
+          </div>
+
+          <div id="study-tips-panel" class="space-y-4">
+            <div class="space-y-2">
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-500/40 cursor-pointer"
+                     data-hint-title="Hábito 1: Bloques de 25 minutos (Pomodoro)"
+                     data-hint-meaning="Dedicar sesiones breves y constantes mejora la retención de comandos Linux sin fatiga."
+                     data-hint-action="Marca esta casilla cuando definas tu horario fijo de práctica semanal.">
+                <input id="habit_schedule" type="checkbox" class="study-habit-check mt-0.5 accent-emerald-500 w-4 h-4 rounded"
+                       data-hint-title="Casilla: Horario de Estudio"
+                       data-hint-meaning="Registra en tu progreso local tu compromiso de horario autónomo."
+                       data-hint-action="Activa o desactiva este hábito de estudio.">
+                <span class="text-xs sm:text-sm text-slate-300"><strong class="text-white">Bloques cortos (25/5 min):</strong> estudia 2 conceptos por sesión y descansa 5 minutos.</span>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-500/40 cursor-pointer"
+                     data-hint-title="Hábito 2: Escribir antes de copiar"
+                     data-hint-meaning="Teclear los comandos en el simulador construye memoria muscular y comprensión de argumentos."
+                     data-hint-action="Marca esta casilla al comprometerte a probar cada comando manualmente.">
+                <input id="habit_practice" type="checkbox" class="study-habit-check mt-0.5 accent-emerald-500 w-4 h-4 rounded"
+                       data-hint-title="Casilla: Práctica Activa"
+                       data-hint-meaning="Registra tu compromiso de practicar en la terminal virtual."
+                       data-hint-action="Activa o desactiva este hábito de estudio.">
+                <span class="text-xs sm:text-sm text-slate-300"><strong class="text-white">Manos al teclado:</strong> prueba cada comando en el simulador y lee su traducción cotidiana.</span>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-500/40 cursor-pointer"
+                     data-hint-title="Hábito 3: Bitácora Propia de Analogías"
+                     data-hint-meaning="Anotar un comando junto a una analogía personal facilita recordarlo en exámenes y proyectos."
+                     data-hint-action="Marca esta casilla cuando lleves tu propio cuaderno o archivo de notas.">
+                <input id="habit_notes" type="checkbox" class="study-habit-check mt-0.5 accent-emerald-500 w-4 h-4 rounded"
+                       data-hint-title="Casilla: Bitácora Personal"
+                       data-hint-meaning="Confirma que documentas tus dudas y comandos favoritos."
+                       data-hint-action="Activa o desactiva este hábito de estudio.">
+                <span class="text-xs sm:text-sm text-slate-300"><strong class="text-white">Bitácora de comandos:</strong> anota tus 5 comandos más usados y qué significan en la vida diaria.</span>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-500/40 cursor-pointer"
+                     data-hint-title="Hábito 4: Validar en Fuentes Oficiales"
+                     data-hint-meaning="Usar palabras clave y documentación oficial (man, Debian/Ubuntu Docs) evita comandos inseguros."
+                     data-hint-action="Marca esta casilla al comprometerte a verificar siempre la fuente de un comando.">
+                <input id="habit_docs" type="checkbox" class="study-habit-check mt-0.5 accent-emerald-500 w-4 h-4 rounded"
+                       data-hint-title="Casilla: Verificación en Fuentes"
+                       data-hint-meaning="Registra tu práctica de consulta en fuentes confiables (EC0336)."
+                       data-hint-action="Activa o desactiva este hábito de estudio.">
+                <span class="text-xs sm:text-sm text-slate-300"><strong class="text-white">Consulta responsable:</strong> antes de ejecutar <code class="font-mono-code text-amber-300">sudo</code> en un equipo real, verifica qué hace el comando.</span>
+              </label>
+            </div>
+
+            <!-- 4 Actitudes visibles EC0019 -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+              <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-2 text-center"
+                   data-hint-title="Actitud EC0019: Cooperación"
+                   data-hint-meaning="Disposición para compartir dudas, hallazgos y ayudar a tus compañeros en el foro y prácticas."
+                   data-hint-action="Se fomenta y evalúa en los espacios colaborativos de Tutoría.">
+                <div class="text-base" aria-hidden="true">🤝</div>
+                <div class="text-xs font-bold text-emerald-300">Cooperación</div>
+              </div>
+              <div class="rounded-xl bg-sky-500/10 border border-sky-500/30 p-2 text-center"
+                   data-hint-title="Actitud EC0019: Perseverancia"
+                   data-hint-meaning="Constancia para leer los mensajes de error de la terminal e intentar de nuevo hasta lograr el reto."
+                   data-hint-action="Cada intento fallido en el simulador te da una pista para aprender.">
+                <div class="text-base" aria-hidden="true">🔥</div>
+                <div class="text-xs font-bold text-sky-300">Perseverancia</div>
+              </div>
+              <div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-2 text-center"
+                   data-hint-title="Actitud EC0019: Responsabilidad"
+                   data-hint-meaning="Cumplimiento de tiempos, uso ético de privilegios sudo y respeto a la integridad de archivos."
+                   data-hint-action="Se refleja en tu confirmación de acceso, entregas y cuidado en comandos críticos.">
+                <div class="text-base" aria-hidden="true">⚖️</div>
+                <div class="text-xs font-bold text-amber-300">Responsabilidad</div>
+              </div>
+              <div class="rounded-xl bg-purple-500/10 border border-purple-500/30 p-2 text-center"
+                   data-hint-title="Actitud EC0019: Tolerancia"
+                   data-hint-meaning="Respeto a los distintos ritmos de aprendizaje y opiniones en entornos digitales de comunicación."
+                   data-hint-action="Aplica la netiqueta al participar en el foro, chat y wiki del curso.">
+                <div class="text-base" aria-hidden="true">🕊️</div>
+                <div class="text-xs font-bold text-purple-300">Tolerancia</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================================================================
+           REQUERIMIENTOS TÉCNICOS Y FUENTES DE INFORMACIÓN (EC0050 + EC0301)
+           ================================================================== -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Requerimientos Técnicos -->
+        <div class="surface-card rounded-2xl p-5 space-y-3">
+          <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <span aria-hidden="true">🖥️</span> Requerimientos Técnicos y Portabilidad
+          </h2>
+          <ul class="space-y-2 text-xs sm:text-sm text-slate-300">
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-400" aria-hidden="true">✔</span>
+              <span><strong>Para esta App Web (obligatorio):</strong> cualquier navegador moderno (Chrome, Firefox, Edge o Safari) en celular, tablet o computadora con JavaScript habilitado. Guarda tu avance en <code class="font-mono-code text-sky-300">localStorage</code>.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-sky-400" aria-hidden="true">✔</span>
+              <span><strong>Para laboratorio real opcional (Puente al Anteproyecto S01–S17):</strong> PC con 8 GB de RAM (mínimo 4 GB), 25 GB libres en disco, virtualización activa en BIOS/UEFI, <strong>VirtualBox</strong> e imagen de <strong>Ubuntu / Linux Mint / Kali Linux</strong> o memoria USB de 8 GB para Live USB.</span>
+            </li>
+          </ul>
+          <div class="pt-2 flex flex-wrap gap-2">
+            <button type="button"
+                    class="btn-export-state-json inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-sky-500/40 bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 text-xs font-semibold transition"
+                    data-hint-title="Respaldar Expediente JSON"
+                    data-hint-meaning="Descarga una copia portátil con todo tu progreso, confirmación EC0019 y resultados de evaluaciones."
+                    data-hint-action="Guarda un archivo .json en tu dispositivo para entregarlo a tu docente o tutor.">
+              <span>💾</span><span>Respaldar Evidencia (JSON)</span>
+            </button>
+            <button id="btn-reset-progress"
+                    type="button"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-semibold transition"
+                    data-hint-title="Reiniciar Progreso Local"
+                    data-hint-meaning="Borra los avances y respuestas almacenados únicamente en este navegador."
+                    data-hint-action="Pide confirmación antes de restablecer el curso al 0%.">
+              <span>🔄</span><span>Reiniciar Progreso</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Fuentes de Información y Referencias Oficiales -->
+        <div class="surface-card rounded-2xl p-5 space-y-3">
+          <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <span aria-hidden="true">📚</span> Fuentes Oficiales y Marco Normativo
+          </h2>
+          <ul class="space-y-2 text-xs sm:text-sm text-slate-300">
+            <li>
+              <a href="https://www.gnu.org/software/bash/manual/" target="_blank" rel="noopener noreferrer"
+                 class="text-sky-400 hover:text-sky-300 underline decoration-sky-500/40"
+                 data-hint-title="Manual Oficial de GNU Bash"
+                 data-hint-meaning="Documentación primaria del intérprete de comandos Bash mantenida por el Proyecto GNU."
+                 data-hint-action="Abre la guía oficial de Bash en una nueva pestaña del navegador.">
+                GNU Project — Bash Reference Manual (gnu.org/software/bash/manual)
+              </a>
+            </li>
+            <li>
+              <a href="https://ubuntu.com/tutorials/command-line-for-beginners" target="_blank" rel="noopener noreferrer"
+                 class="text-sky-400 hover:text-sky-300 underline decoration-sky-500/40"
+                 data-hint-title="Tutorial Oficial Ubuntu CLI"
+                 data-hint-meaning="Guía oficial de Canonical para principiantes en la línea de comandos de Linux."
+                 data-hint-action="Abre el tutorial de línea de comandos de Ubuntu en una nueva pestaña.">
+                Canonical Ubuntu — The Linux Command Line for Beginners
+              </a>
+            </li>
+            <li>
+              <a href="https://www.kali.org/docs/" target="_blank" rel="noopener noreferrer"
+                 class="text-sky-400 hover:text-sky-300 underline decoration-sky-500/40"
+                 data-hint-title="Documentación Oficial de Kali Linux"
+                 data-hint-meaning="Referencia oficial utilizada en el anteproyecto Terminal Core (VirtualBox, Zsh y entorno forense)."
+                 data-hint-action="Abre la documentación técnica de Kali Linux en una nueva pestaña.">
+                Offensive Security — Kali Linux Official Documentation (kali.org/docs)
+              </a>
+            </li>
+            <li>
+              <a href="https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html" target="_blank" rel="noopener noreferrer"
+                 class="text-sky-400 hover:text-sky-300 underline decoration-sky-500/40"
+                 data-hint-title="Estándar FHS 3.0 (Linux Foundation)"
+                 data-hint-meaning="Especificación oficial de la jerarquía de directorios (/, /home, /etc, /bin, /var, /tmp)."
+                 data-hint-action="Abre la especificación FHS 3.0 de la Fundación Linux en una nueva pestaña.">
+                Linux Foundation — Filesystem Hierarchy Standard (FHS 3.0)
+              </a>
+            </li>
+            <li>
+              <a href="https://conocer.gob.mx/renec/" target="_blank" rel="noopener noreferrer"
+                 class="text-emerald-400 hover:text-emerald-300 underline decoration-emerald-500/40"
+                 data-hint-title="RENEC — Estándares CONOCER"
+                 data-hint-meaning="Registro Nacional de Estándares de Competencia (EC0050, EC0301, EC0019 y EC0336)."
+                 data-hint-action="Abre el portal oficial del RENEC de CONOCER en una nueva pestaña.">
+                CONOCER México — RENEC (EC0050, EC0301, EC0019, EC0336)
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VISTAS 2 A 6: CONTENEDORES ESTRUCTURADOS PARA ESTADOS 2, 3 Y 4
+         ==================================================================== -->
+    <section id="view-aprende" class="app-view hidden space-y-6" aria-label="Módulos de Aprendizaje Dual Linux">
+      <div id="aprende-root" class="surface-card rounded-2xl p-6 sm:p-8 text-center space-y-3">
+        <div class="text-4xl" aria-hidden="true">🐧</div>
+        <h2 class="text-xl font-bold text-white">Módulos de Aprendizaje Dual (Modo Linux ↔ Vida Diaria) y Árbol FHS</h2>
+        <p class="text-sm text-slate-400 max-w-2xl mx-auto">
+          Contenedor preparado y conectado al Motor Universal de Hints. En el <strong>Estado 2</strong> se integrarán las 10 tarjetas interactivas con interruptor dual y el explorador visual de directorios (<code class="font-mono-code text-emerald-300">/</code>, <code class="font-mono-code text-emerald-300">/home</code>, <code class="font-mono-code text-emerald-300">/etc</code>, <code class="font-mono-code text-emerald-300">/bin</code>, <code class="font-mono-code text-emerald-300">/var</code>, <code class="font-mono-code text-emerald-300">/tmp</code>).
+        </p>
+        <button type="button"
+                data-goto-view="guia"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-semibold text-slate-200 transition"
+                data-hint-title="Regresar a Guía del Curso"
+                data-hint-meaning="Te devuelve a la portada de bienvenida, objetivos y calendario."
+                data-hint-action="Cambia la vista activa a Guía del Curso.">
+          <span>🧭</span><span>Volver a la Guía del Curso</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="view-terminal" class="app-view hidden space-y-6" aria-label="Simulador de Terminal Linux">
+      <div id="terminal-root" class="surface-card rounded-2xl p-6 sm:p-8 text-center space-y-3">
+        <div class="text-4xl" aria-hidden="true">💻</div>
+        <h2 class="text-xl font-bold text-white">Simulador Interactivo de Terminal Linux + Retos Guiados</h2>
+        <p class="text-sm text-slate-400 max-w-2xl mx-auto">
+          Contenedor preparado para el <strong>Estado 2</strong>: consola segura en memoria (<code class="font-mono-code text-emerald-300">help, pwd, ls, cd, mkdir, touch, cat, cp, mv, rm, sudo, chmod, ps, apt, clear</code>), hints en cada parte del prompt y calculadora visual octal <code class="font-mono-code text-amber-300">rwx</code>.
+        </p>
+        <button type="button"
+                data-goto-view="guia"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-semibold text-slate-200 transition"
+                data-hint-title="Regresar a Guía del Curso"
+                data-hint-meaning="Te devuelve a la vista principal de encuadre y calendario."
+                data-hint-action="Cambia la vista activa a Guía del Curso.">
+          <span>🧭</span><span>Volver a la Guía del Curso</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="view-evaluaciones" class="app-view hidden space-y-6" aria-label="Batería de 4 Evaluaciones CONOCER">
+      <div id="evaluaciones-root" class="surface-card rounded-2xl p-6 sm:p-8 text-center space-y-3">
+        <div class="text-4xl" aria-hidden="true">📝</div>
+        <h2 class="text-xl font-bold text-white">Batería de 4 Evaluaciones por Competencias (EC0050 + EC0301)</h2>
+        <p class="text-sm text-slate-400 max-w-2xl mx-auto">
+          Contenedor preparado para el <strong>Estado 3</strong>: Evaluación Diagnóstica, Formativa verificada en terminal, Sumativa Final con banco aleatorio y Satisfacción del Curso, con cronómetro, límite de intentos y dictamen exportable.
+        </p>
+        <button type="button"
+                data-goto-view="guia"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-semibold text-slate-200 transition"
+                data-hint-title="Regresar a Guía del Curso"
+                data-hint-meaning="Vuelve a revisar los objetivos antes de presentar tus evaluaciones."
+                data-hint-action="Cambia la vista activa a Guía del Curso.">
+          <span>🧭</span><span>Volver a la Guía del Curso</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="view-comunidad" class="app-view hidden space-y-6" aria-label="Tutoría y Recursos Digitales EC0336">
+      <div id="comunidad-root" class="surface-card rounded-2xl p-6 sm:p-8 text-center space-y-3">
+        <div class="text-4xl" aria-hidden="true">🌐</div>
+        <h2 class="text-xl font-bold text-white">Tutoría en Línea, Búsqueda Confiable y Guía VirtualBox / Live USB</h2>
+        <p class="text-sm text-slate-400 max-w-2xl mx-auto">
+          Contenedor preparado para el <strong>Estado 4</strong>: foro/chat/wiki simulados, entrenador de búsqueda con palabras clave en documentación oficial Linux y guía de instalación de VirtualBox, Live USB y periféricos (EC0336 / EC0019).
+        </p>
+        <button type="button"
+                data-goto-view="guia"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-semibold text-slate-200 transition"
+                data-hint-title="Regresar a Guía del Curso"
+                data-hint-meaning="Regresa a la portada de Bienvenida y Guía del Usuario."
+                data-hint-action="Cambia la vista activa a Guía del Curso.">
+          <span>🧭</span><span>Volver a la Guía del Curso</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="view-docente" class="app-view hidden space-y-6" aria-label="Panel del Docente y Tutor CONOCER">
+      <div id="docente-root" class="surface-card rounded-2xl p-6 sm:p-8 text-center space-y-3">
+        <div class="text-4xl" aria-hidden="true">🎓</div>
+        <h2 class="text-xl font-bold text-white">Panel del Docente / Tutor — Paquete Documental CONOCER</h2>
+        <p class="text-sm text-slate-400 max-w-2xl mx-auto">
+          Contenedor preparado para el <strong>Estado 4</strong>: Carta Descriptiva (EC0301), síntesis de Manual del Participante e Instructor, Informe de Actividades de Asesoría (EC0336), Dictamen e Informe Final de Tutoría (EC0019) listos para imprimir en PDF o exportar en JSON.
+        </p>
+        <button type="button"
+                data-goto-view="guia"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-semibold text-slate-200 transition"
+                data-hint-title="Regresar a Guía del Curso"
+                data-hint-meaning="Regresa a la vista de Bienvenida y Guía del Usuario."
+                data-hint-action="Cambia la vista activa a Guía del Curso.">
+          <span>🧭</span><span>Volver a la Guía del Curso</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       PIE DE PÁGINA CON AUDITORÍA EN VIVO DE HINTS (QA)
+       ====================================================================== -->
+  <footer class="border-t border-slate-800/90 bg-slate-950/80 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <div>
+        &copy; 2026 <strong class="text-slate-200">Terminal Core &gt;_ · LinuxFácil Lab</strong> (JMGVPTEL · Especialidad Informática, Programación y Tecnología).
+      </div>
+      <div class="flex items-center gap-3">
+        <span data-hint-title="Auditoría QA de Cobertura de Hints"
+              data-hint-meaning="Verificación automática en tiempo real que confirma que el 100% de botones, enlaces e íconos cuentan con explicación."
+              data-hint-action="Indicador de calidad normativa EC0050 (Usabilidad).">
+          QA: <span id="qa-hint-coverage" class="text-emerald-400 font-semibold">100% Hints</span>
+        </span>
+        <span class="text-slate-600">|</span>
+        <span class="font-mono-code text-sky-400">Alt+H: Rayos X</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================
+       MODALES (PERFIL EC0019, PROGRESO GLOBAL Y AYUDA RÁPIDA)
+       ====================================================================== -->
+
+  <!-- Modal 1: Perfil del Participante (EC0019) -->
+  <div id="modal-profile" aria-hidden="true" class="app-modal-backdrop hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card rounded-2xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span aria-hidden="true">👤</span> Registro del Participante (EC0019)
+        </h3>
+        <button type="button" data-close-modal="modal-profile"
+                class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold"
+                data-hint-title="Cerrar Registro"
+                data-hint-meaning="Cierra esta ventana sin borrar los datos previamente guardados."
+                data-hint-action="Regresa a la vista actual del curso.">✕</button>
+      </div>
+      <form id="profile-form" class="space-y-3">
+        <div>
+          <label for="input-profile-name" class="block text-xs font-semibold text-slate-300 mb-1">Nombre completo del participante *</label>
+          <input id="input-profile-name" type="text" required placeholder="Ej. Ana López Martínez"
+                 class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-emerald-400"
+                 data-hint-title="Campo: Nombre del Participante"
+                 data-hint-meaning="Tu nombre aparecerá en tu bienvenida, dictamen de desempeño e informe final de tutoría."
+                 data-hint-action="Escribe tu nombre completo para personalizar tus evidencias locales.">
+        </div>
+        <div>
+          <label for="input-profile-group" class="block text-xs font-semibold text-slate-300 mb-1">Grupo / Especialidad</label>
+          <input id="input-profile-group" type="text" placeholder="Ej. 4°A Informática / Preparatoria Técnica"
+                 class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-emerald-400"
+                 data-hint-title="Campo: Grupo o Especialidad"
+                 data-hint-meaning="Identifica tu grupo escolar o cohorte para los reportes de asesoría y tutoría."
+                 data-hint-action="Escribe tu grupo, semestre o área de formación.">
+        </div>
+        <div>
+          <label for="input-profile-email" class="block text-xs font-semibold text-slate-300 mb-1">Correo electrónico (opcional, solo local)</label>
+          <input id="input-profile-email" type="email" placeholder="estudiante@escuela.edu.mx"
+                 class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-emerald-400"
+                 data-hint-title="Campo: Correo Electrónico"
+                 data-hint-meaning="Se guarda únicamente en tu navegador para incluirlo en tu dictamen exportable (no se envía a servidores externos)."
+                 data-hint-action="Escribe tu correo institucional o personal si deseas que aparezca en el informe.">
+        </div>
+        <div>
+          <label for="input-profile-distro" class="block text-xs font-semibold text-slate-300 mb-1">Distribución Linux de referencia</label>
+          <select id="input-profile-distro"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-emerald-400"
+                  data-hint-title="Selector: Distribución Linux"
+                  data-hint-meaning="Permite elegir el sabor de la familia Debian con el que te identificas durante el curso."
+                  data-hint-action="Selecciona Ubuntu, Linux Mint, Debian o Kali Linux.">
+            <option value="Ubuntu / Kali Linux (Familia Debian)">Ubuntu / Kali Linux (Familia Debian)</option>
+            <option value="Ubuntu LTS (Principiantes)">Ubuntu LTS (Principiantes)</option>
+            <option value="Linux Mint (Transición desde Windows)">Linux Mint (Transición desde Windows)</option>
+            <option value="Kali Linux (Enfoque Forense - Anteproyecto)">Kali Linux (Enfoque Forense - Anteproyecto)</option>
+            <option value="Debian Stable">Debian Stable</option>
+          </select>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" data-close-modal="modal-profile"
+                  class="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 text-xs font-semibold"
+                  data-hint-title="Cancelar Edición"
+                  data-hint-meaning="Descarta los cambios no guardados del formulario."
+                  data-hint-action="Cierra el modal de perfil.">
+            Cancelar
+          </button>
+          <button type="submit"
+                  class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs"
+                  data-hint-title="Guardar y Confirmar Acceso EC0019"
+                  data-hint-meaning="Guarda tus datos localmente y registra la fecha oficial de recepción de la guía del curso."
+                  data-hint-action="Almacena tu perfil en localStorage y activa tu insignia de inicio.">
+            Guardar y Confirmar Acceso ✅
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Desglose de Progreso Global -->
+  <div id="modal-progress" aria-hidden="true" class="app-modal-backdrop hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card rounded-2xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span aria-hidden="true">📊</span> Desglose de Avance CONOCER
+        </h3>
+        <button type="button" data-close-modal="modal-progress"
+                class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold"
+                data-hint-title="Cerrar Desglose"
+                data-hint-meaning="Oculta la ventana de resumen de avance."
+                data-hint-action="Regresa a la pantalla actual.">✕</button>
+      </div>
+      <div class="space-y-2.5 text-sm">
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+          <span class="text-slate-300">1. Confirmación Acceso (EC0019)</span>
+          <span id="bd-access" class="text-amber-400 font-semibold">Pendiente (0/10%)</span>
+        </div>
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+          <span class="text-slate-300">2. Conceptos Linux (30%)</span>
+          <span id="bd-concepts" class="font-mono-code text-sky-300 font-semibold">0 / 10</span>
+        </div>
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+          <span class="text-slate-300">3. Retos en Terminal (25%)</span>
+          <span id="bd-missions" class="font-mono-code text-emerald-300 font-semibold">0 / 6</span>
+        </div>
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+          <span class="text-slate-300">4. Evaluaciones EC0050 (35%)</span>
+          <span id="bd-evals" class="font-mono-code text-amber-300 font-semibold">0 / 4 completadas</span>
+        </div>
+      </div>
+      <div class="pt-2 flex items-center justify-between gap-2">
+        <button type="button"
+                class="btn-export-state-json px-3.5 py-2 rounded-xl border border-sky-500/40 bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 text-xs font-semibold"
+                data-hint-title="Descargar Respaldo JSON"
+                data-hint-meaning="Genera un archivo estructurado con tus puntajes y fechas de avance."
+                data-hint-action="Descarga el expediente de evidencias en formato .json.">
+          💾 Exportar JSON
+        </button>
+        <button type="button" data-close-modal="modal-progress"
+                class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold"
+                data-hint-title="Entendido"
+                data-hint-meaning="Cierra el resumen de progreso."
+                data-hint-action="Vuelve a tu sesión de estudio.">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Centro de Ayuda Rápida -->
+  <div id="modal-help" aria-hidden="true" class="app-modal-backdrop hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card rounded-2xl w-full max-w-lg p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span aria-hidden="true">❓</span> Centro de Ayuda Rápida y Atajos
+        </h3>
+        <button type="button" data-close-modal="modal-help"
+                class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold"
+                data-hint-title="Cerrar Ayuda"
+                data-hint-meaning="Cierra la ventana de ayuda rápida."
+                data-hint-action="Regresa a la aplicación.">✕</button>
+      </div>
+      <div class="space-y-3 text-xs sm:text-sm text-slate-300">
+        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+          <div class="font-bold text-amber-300 mb-1">🔍 ¿No sabes para qué sirve un botón o ícono?</div>
+          <p>En escritorio, solo pasa el mouse encima o muévete con <code class="font-mono-code text-sky-300">Tab</code>. En celular o tablet, toca <strong>Modo Hints</strong> en la barra superior (o pulsa <code class="font-mono-code text-emerald-300">Alt + H</code> en PC) y toca cualquier elemento para inspeccionarlo antes de activarlo.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+          <div class="font-bold text-emerald-300 mb-1">⌨️ Atajos de Teclado Globales</div>
+          <ul class="space-y-1 font-mono-code text-xs text-slate-300">
+            <li><span class="text-amber-300">Alt + H</span> → Activar / Desactivar Modo Hints (Rayos X)</li>
+            <li><span class="text-amber-300">Esc</span> → Ocultar tarjeta de Hint o inspector táctil</li>
+            <li><span class="text-amber-300">Tab</span> → Navegar controles mostrando su Hint automáticamente</li>
+          </ul>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+          <div class="font-bold text-sky-300 mb-1">💾 ¿Dónde se guarda mi progreso?</div>
+          <p>Todo se guarda automáticamente en tu navegador (<code class="font-mono-code text-sky-300">localStorage</code>) sin requerir cuenta externa. Puedes descargar un archivo <code class="font-mono-code text-emerald-300">.json</code> o imprimir tus reportes en PDF en cualquier momento.</p>
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button type="button" data-close-modal="modal-help"
+                class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs"
+                data-hint-title="Cerrar Ventana de Ayuda"
+                data-hint-meaning="Confirma la lectura de las instrucciones rápidas."
+                data-hint-action="Regresa al curso.">
+          ¡Listo, entendido!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MOTOR UNIVERSAL DE HINTS: TARJETA FLOTANTE DESKTOP + DRAWER TÁCTIL MÓVIL
+       ====================================================================== -->
+  <div id="universal-hint-card" role="tooltip" aria-hidden="true" class="rounded-2xl p-3.5 space-y-1.5">
+    <div class="flex items-center gap-1.5 text-xs font-bold text-sky-300 border-b border-slate-800 pb-1">
+      <span aria-hidden="true">💡</span>
+      <span id="hint-card-title">Título del elemento</span>
+    </div>
+    <p class="text-xs text-slate-200 leading-snug">
+      <strong class="text-emerald-400">Qué significa:</strong> <span id="hint-card-meaning"></span>
+    </p>
+    <p class="text-xs text-slate-300 leading-snug">
+      <strong class="text-amber-300">Acción:</strong> <span id="hint-card-action"></span>
+    </p>
+  </div>
+
+  <div id="hint-touch-drawer" role="dialog" aria-modal="false" aria-hidden="true"
+       class="rounded-2xl bg-slate-950/95 border-2 border-amber-400/80 shadow-2xl p-4 space-y-2.5 backdrop-blur-md">
+    <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-2">
+      <div>
+        <div class="text-[11px] font-mono-code uppercase tracking-wider text-amber-400 font-bold">🔍 Inspector Rayos X · Hint</div>
+        <h4 id="drawer-hint-title" class="text-sm sm:text-base font-bold text-white">Elemento seleccionado</h4>
+      </div>
+      <button id="btn-drawer-close" type="button"
+              class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs">
+        ✕
+      </button>
+    </div>
+    <p class="text-xs sm:text-sm text-slate-200 leading-snug">
+      <strong class="text-emerald-400">Significado:</strong> <span id="drawer-hint-meaning"></span>
+    </p>
+    <p class="text-xs sm:text-sm text-slate-300 leading-snug">
+      <strong class="text-sky-300">Acción:</strong> <span id="drawer-hint-action"></span>
+    </p>
+    <div class="pt-1 flex items-center justify-end gap-2">
+      <button id="btn-drawer-execute" type="button"
+              class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition">
+        Ejecutar acción ahora ▶
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       PUERTA DE ACCESO UNIFICADA FIREBASE (Misma credencial que jmgvproyectosyotros)
+       ====================================================================== -->
+  <div id="auth-gate-overlay" aria-hidden="true"
+       class="hidden fixed inset-0 z-[9980] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="surface-card rounded-2xl w-full max-w-md p-6 sm:p-8 space-y-5 border border-slate-700 shadow-2xl">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center font-mono-code font-extrabold text-emerald-400 text-2xl">
+          &gt;_
+        </div>
+        <h2 class="text-xl font-extrabold text-white">Terminal Core · LinuxFácil Lab</h2>
+        <p class="text-xs text-slate-400">Acceso Unificado con tu misma cuenta de <strong class="text-sky-300">Variacional.io / Plataforma de Cursos</strong></p>
+      </div>
+
+      <!-- Estado: Verificando sesión / SSO -->
+      <div id="auth-state-loading" class="py-6 text-center space-y-3">
+        <div class="w-10 h-10 mx-auto border-4 border-emerald-400 border-t-transparent rounded-full animate-spin"></div>
+        <p class="text-xs sm:text-sm text-slate-300">Verificando credencial y acceso activo...</p>
+      </div>
+
+      <!-- Estado: Formulario de Login (Misma credencial Firebase) -->
+      <div id="auth-state-login" class="hidden space-y-4">
+        <form id="auth-login-form" class="space-y-3">
+          <div>
+            <label for="auth-email-input" class="block text-xs font-semibold text-slate-300 mb-1">Correo electrónico registrado</label>
+            <input id="auth-email-input" type="email" required autocomplete="email" placeholder="tu.correo@ejemplo.com"
+                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-emerald-400"
+                   data-hint-title="Correo de la Plataforma"
+                   data-hint-meaning="Usa el mismo correo con el que ingresas a jmgvproyectosyotros.vercel.app."
+                   data-hint-action="Escribe tu correo electrónico para iniciar sesión.">
+          </div>
+          <div>
+            <label for="auth-password-input" class="block text-xs font-semibold text-slate-300 mb-1">Contraseña</label>
+            <input id="auth-password-input" type="password" required autocomplete="current-password" placeholder="••••••••"
+                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-emerald-400"
+                   data-hint-title="Contraseña de la Plataforma"
+                   data-hint-meaning="Misma contraseña de tu cuenta en la plataforma en línea (validada directamente por Firebase Auth)."
+                   data-hint-action="Escribe tu contraseña y pulsa Entrar con mi cuenta.">
+          </div>
+          <div id="auth-login-error" class="hidden rounded-xl bg-rose-500/15 border border-rose-500/40 px-3 py-2 text-xs text-rose-200"></div>
+          <button id="btn-auth-submit" type="submit"
+                  class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition shadow-lg"
+                  data-hint-title="Iniciar Sesión Unificada"
+                  data-hint-meaning="Valida tu cuenta contra el servidor Firebase compartido y verifica tu vigencia en Firestore."
+                  data-hint-action="Inicia sesión para desbloquear el curso completo de Linux.">
+            Entrar con mi cuenta ▶
+          </button>
+        </form>
+
+        <div class="pt-3 border-t border-slate-800 text-center space-y-2 text-xs text-slate-400">
+          <p>¿Aún no tienes cuenta o deseas reclamar tu prueba de 24h?</p>
+          <a href="https://jmgvproyectosyotros.vercel.app/login" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-1.5 text-sky-400 hover:text-sky-300 font-semibold underline"
+             data-hint-title="Ir al Registro de la Plataforma Principal"
+             data-hint-meaning="Te lleva al portal oficial jmgvproyectosyotros.vercel.app donde puedes crear cuenta o recuperar acceso."
+             data-hint-action="Abre la página oficial de inicio de sesión y registro en una nueva pestaña.">
+            Crear cuenta o entrar desde la Plataforma Principal ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Estado: Cuenta sin acceso activo o vencido -->
+      <div id="auth-state-paywall" class="hidden space-y-4 text-center">
+        <div class="rounded-xl bg-amber-500/10 border border-amber-400/40 p-4 text-xs sm:text-sm text-amber-200">
+          <div class="font-bold text-amber-300 mb-1">⏳ Acceso pendiente o vencido</div>
+          <p id="auth-paywall-msg">Tu cuenta requiere acceso activo en la plataforma principal para abrir este curso.</p>
+        </div>
+        <div class="flex flex-col gap-2">
+          <a href="https://jmgvproyectosyotros.vercel.app/dashboard/paywall" target="_blank" rel="noopener noreferrer"
+             class="w-full py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-sm transition"
+             data-hint-title="Activar o Renovar Acceso"
+             data-hint-meaning="Abre el módulo de planes y activación de tu plataforma principal."
+             data-hint-action="Abre la página de activación de acceso en una nueva pestaña.">
+            Activar Acceso en la Plataforma ↗
+          </a>
+          <button id="btn-paywall-logout" type="button"
+                  class="w-full py-2 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-semibold"
+                  data-hint-title="Cambiar de Cuenta"
+                  data-hint-meaning="Cierra la sesión actual para ingresar con otro correo autorizado."
+                  data-hint-action="Regresa al formulario de inicio de sesión.">
+            Cambiar de cuenta
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor de notificaciones Toast -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Firebase SDK (Mismo proyecto Firebase calculointegral-2601b que jmgvproyectosyotros) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+
+  <!-- Scripts en orden determinista (funciona en file://, Vercel y Netlify) -->
+  <script src="js/state.js"></script>
+  <script src="js/hints.js"></script>
+  <script src="js/data-concepts.js"></script>
+  <script src="js/terminal-sim.js"></script>
+  <script src="js/evaluations.js"></script>
+  <script src="js/community-guides.js"></script>
+  <script src="js/conocer-docs.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/auth-gate.js"></script>
+</body>
+</html>

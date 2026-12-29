@@ -10,6 +10,7 @@ export default function LinuxFacilPage() {
   const { user } = useAuth();
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const [ssoToken, setSsoToken] = useState<string | null>(null);
+  const [iframeReady, setIframeReady] = useState(false);
 
   // Solicitar Custom Token de un solo uso para iniciar sesión automáticamente en el proyecto Vercel independiente
   useEffect(() => {
@@ -43,20 +44,24 @@ export default function LinuxFacilPage() {
 
   const sendSsoToIframe = (token: string | null) => {
     if (!token || !iframeRef.current?.contentWindow) return;
-    iframeRef.current.contentWindow.postMessage(
-      {
-        type: "FIREBASE_SSO_TOKEN",
-        customToken: token,
-      },
-      LINUXFACIL_ORIGIN
-    );
+    try {
+      iframeRef.current.contentWindow.postMessage(
+        {
+          type: "FIREBASE_SSO_TOKEN",
+          customToken: token,
+        },
+        LINUXFACIL_ORIGIN
+      );
+    } catch {
+      // El iframe aún está navegando hacia su origen destino; se reintentará al recibir LINUXFACIL_READY_FOR_SSO
+    }
   };
 
   useEffect(() => {
-    if (ssoToken) {
+    if (ssoToken && iframeReady) {
       sendSsoToIframe(ssoToken);
     }
-  }, [ssoToken]);
+  }, [ssoToken, iframeReady]);
 
   // Escuchar solicitud de SSO y guardado de progreso desde https://linuxfacil-conocer.vercel.app
   useEffect(() => {
@@ -64,8 +69,9 @@ export default function LinuxFacilPage() {
       if (event.origin !== LINUXFACIL_ORIGIN) return;
       if (!event.data || typeof event.data !== "object") return;
 
-      if (event.data.type === "LINUXFACIL_READY_FOR_SSO" && ssoToken) {
-        sendSsoToIframe(ssoToken);
+      if (event.data.type === "LINUXFACIL_READY_FOR_SSO") {
+        setIframeReady(true);
+        if (ssoToken) sendSsoToIframe(ssoToken);
         return;
       }
 
@@ -133,10 +139,13 @@ export default function LinuxFacilPage() {
         <iframe
           ref={iframeRef}
           src={LINUXFACIL_ORIGIN}
-          onLoad={() => sendSsoToIframe(ssoToken)}
+          onLoad={() => {
+            setIframeReady(true);
+            sendSsoToIframe(ssoToken);
+          }}
           className="absolute inset-0 w-full h-full border-0"
           title="Terminal Core · LinuxFácil Lab (CONOCER)"
-          allowFullScreen
+          allow="fullscreen"
         />
       </div>
     </div>

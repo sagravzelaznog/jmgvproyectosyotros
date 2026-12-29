@@ -24,9 +24,18 @@
   const PLATFORM_URL = 'https://jmgvproyectosyotros.vercel.app';
   const ALLOWED_PARENT_ORIGINS = [
     'https://jmgvproyectosyotros.vercel.app',
+    'https://jmgvproyectosyotros-sagravzelaznogs-projects.vercel.app',
+    'https://jmgvproyectosyotros-git-main-sagravzelaznogs-projects.vercel.app',
     'https://plataforma-cursos-peach.vercel.app',
+    'https://plataforma-cursos-sagravzelaznogs-projects.vercel.app',
     'http://localhost:3000'
   ];
+
+  function isAllowedParentOrigin(origin) {
+    if (!origin) return false;
+    if (ALLOWED_PARENT_ORIGINS.indexOf(origin) !== -1) return true;
+    return /^https:\/\/(jmgvproyectosyotros|plataforma-cursos)-[a-z0-9-]+\.vercel\.app$/.test(origin);
+  }
 
   let auth = null;
   let db = null;
@@ -151,13 +160,12 @@
 
   function requestParentSSO() {
     if (!isEmbedded()) return;
-    ALLOWED_PARENT_ORIGINS.forEach(function (origin) {
-      try {
-        window.parent.postMessage({ type: 'LINUXFACIL_READY_FOR_SSO' }, origin);
-      } catch (e) {
-        // Continuar con siguientes orígenes permitidos
-      }
-    });
+    try {
+      // Señal sin datos sensibles para solicitar al padre autorizado que envíe el Custom Token SSO
+      window.parent.postMessage({ type: 'LINUXFACIL_READY_FOR_SSO' }, '*');
+    } catch (e) {
+      // Ignorar si no hay ventana padre accesible
+    }
   }
 
   function checkUserAccess(user) {
@@ -275,7 +283,7 @@
 
     // Receptor seguro de SSO Custom Token desde la plataforma principal
     window.addEventListener('message', function (event) {
-      if (ALLOWED_PARENT_ORIGINS.indexOf(event.origin) === -1) return;
+      if (!isAllowedParentOrigin(event.origin)) return;
       const data = event.data;
       if (!data || typeof data !== 'object') return;
 

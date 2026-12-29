@@ -15,7 +15,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "frame-ancestors 'self' https://jmgvproyectosyotros.vercel.app https://plataforma-cursos-peach.vercel.app http://localhost:3000"
+          "value": "frame-ancestors 'self' https://jmgvproyectosyotros.vercel.app https://jmgvproyectosyotros-sagravzelaznogs-projects.vercel.app https://jmgvproyectosyotros-git-main-sagravzelaznogs-projects.vercel.app https://plataforma-cursos-peach.vercel.app https://plataforma-cursos-sagravzelaznogs-projects.vercel.app http://localhost:3000"
         }
       ]
     }

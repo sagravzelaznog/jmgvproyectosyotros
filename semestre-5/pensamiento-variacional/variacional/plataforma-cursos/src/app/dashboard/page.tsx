@@ -65,6 +65,7 @@ export default function DashboardPage() {
           { id: "matematicas-basicas", title: "Recursos Matemáticos Básicos", adminOnly: false, description: "Colección de temas y ejercicios interactivos para dominar los fundamentos de las matemáticas." },
           { id: "voltiofacil", title: "⚡ VoltioFácil (Electricidad Básica)", adminOnly: false, description: "Aprende electricidad desde cero con analogías visuales de agua y hogar, simulador de Ley de Ohm en vivo, 5 micro-retos y ayuda emergente en cada elemento.", route: "/dashboard/voltiofacil", cta: "Abrir Laboratorio" },
           { id: "linuxfacil-conocer", title: "🐧 Terminal Core · LinuxFácil (CONOCER)", adminOnly: false, description: "Nociones básicas de GNU/Linux con interruptor Modo Linux ↔ Vida Diaria, árbol FHS, simulador de terminal seguro, 4 evaluaciones CONOCER y 100% Hints interactivos.", route: "/dashboard/linuxfacil", cta: "Abrir Curso Linux" },
+          { id: "html5-maestro-conocer", title: "🌐 HTML5 Maestro Interactivo (CONOCER)", adminOnly: false, description: "Aprende HTML5 desde cero hasta tu portafolio web con interruptor Modo Técnico ↔ Vida Diaria, laboratorio en vivo con auditor y Emmet, 4 evaluaciones CONOCER y 100% Hints interactivos.", route: "/dashboard/html5maestro", cta: "Abrir Curso HTML5" },
           { id: "campesino-tycoon", title: "Campesino Tycoon (Juego)", adminOnly: false, description: "¡Gestiona tu propia granja, invierte sabiamente y haz crecer tu imperio agrícola en este divertido juego inactivo!", url: "/dashboard/game/campesino-tycoon" }
         ] as Array<{ id: string; title: string; adminOnly: boolean; description: string; url?: string; route?: string; cta?: string }>)
         .filter(course => !course.adminOnly || isAdmin)
@@ -72,11 +73,13 @@ export default function DashboardPage() {
           const innerContent = (
             <div className="p-6 flex-1 flex flex-col">
               <div className="w-12 h-12 bg-indigo-500/10 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-indigo-500/20 transition-all">
-                <svg className={`w-6 h-6 ${course.id === 'voltiofacil' ? 'text-amber-400' : course.id === 'linuxfacil-conocer' ? 'text-emerald-400' : course.id.startsWith('pm') ? 'text-neon-pink' : 'text-indigo-400'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg className={`w-6 h-6 ${course.id === 'voltiofacil' ? 'text-amber-400' : course.id === 'linuxfacil-conocer' ? 'text-emerald-400' : course.id === 'html5-maestro-conocer' ? 'text-cyan-400' : course.id.startsWith('pm') ? 'text-neon-pink' : 'text-indigo-400'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   {course.id === 'voltiofacil' ? (
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                   ) : course.id === 'linuxfacil-conocer' ? (
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  ) : course.id === 'html5-maestro-conocer' ? (
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
                   ) : course.url ? (
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
                   ) : (

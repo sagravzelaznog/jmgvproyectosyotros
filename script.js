@@ -13,6 +13,19 @@ document.addEventListener('DOMContentLoaded', () => {
     // Datos estructurados de los proyectos (simulando una BD o API)
     const projectCategories = [
         {
+            title: "Cursos Interactivos CONOCER (Desarrollo Web)",
+            projects: [
+                {
+                    link: "https://css3-maestro-conocer.vercel.app",
+                    tag: "Curso-App CONOCER",
+                    title: "CSS3 Maestro Interactivo",
+                    description: "11 módulos de CSS3 con analogías de la vida diaria, laboratorio visual en vivo, 4 evaluaciones y panel CONOCER.",
+                    icon: "fa-palette",
+                    external: true
+                }
+            ]
+        },
+        {
             title: "Plataforma Unificada (Semestres 1, 2, 3 y 5)",
             projects: [
                 {
@@ -152,6 +165,10 @@ document.addEventListener('DOMContentLoaded', () => {
             category.projects.forEach((proj, projIndex) => {
                 const card = document.createElement('a');
                 card.href = proj.link;
+                if (proj.external || /^https?:\/\//i.test(proj.link)) {
+                    card.target = '_blank';
+                    card.rel = 'noopener noreferrer';
+                }
                 card.className = 'course-card';
 
                 // Efecto escalonado de aparición

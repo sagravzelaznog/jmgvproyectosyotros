@@ -67,6 +67,7 @@ export default function DashboardPage() {
           { id: "linuxfacil-conocer", title: "🐧 Terminal Core · LinuxFácil (CONOCER)", adminOnly: false, description: "Nociones básicas de GNU/Linux con interruptor Modo Linux ↔ Vida Diaria, árbol FHS, simulador de terminal seguro, 4 evaluaciones CONOCER y 100% Hints interactivos.", route: "/dashboard/linuxfacil", cta: "Abrir Curso Linux" },
           { id: "html5-maestro-conocer", title: "🌐 HTML5 Maestro Interactivo (CONOCER)", adminOnly: false, description: "Aprende HTML5 desde cero hasta tu portafolio web con interruptor Modo Técnico ↔ Vida Diaria, laboratorio en vivo con auditor y Emmet, 4 evaluaciones CONOCER y 100% Hints interactivos.", route: "/dashboard/html5maestro", cta: "Abrir Curso HTML5" },
           { id: "css3-maestro-conocer", title: "🎨 CSS3 Maestro Interactivo (CONOCER)", adminOnly: false, description: "Domina CSS3 con 11 módulos progresivos (Modo Técnico ↔ Vida Diaria), laboratorio visual en vivo (Box Model, Flexbox/Grid, Color y Dinamismo), 4 evaluaciones CONOCER y 100% Hints interactivos.", route: "/dashboard/css3maestro", cta: "Abrir Curso CSS3" },
+          { id: "js-maestro-conocer", title: "⚡ JS Maestro Interactivo (CONOCER)", adminOnly: false, description: "Domina JavaScript desde cero hasta el DOM, Event Loop, Rocola JS, Git y Webpack con 11 módulos (Modo Técnico ↔ Vida Diaria), laboratorio interactivo, 4 evaluaciones CONOCER y 100% Hints.", route: "/dashboard/jsmaestro", cta: "Abrir Curso JS" },
           { id: "campesino-tycoon", title: "Campesino Tycoon (Juego)", adminOnly: false, description: "¡Gestiona tu propia granja, invierte sabiamente y haz crecer tu imperio agrícola en este divertido juego inactivo!", url: "/dashboard/game/campesino-tycoon" }
         ] as Array<{ id: string; title: string; adminOnly: boolean; description: string; url?: string; route?: string; cta?: string }>)
         .filter(course => !course.adminOnly || isAdmin)
@@ -74,7 +75,7 @@ export default function DashboardPage() {
           const innerContent = (
             <div className="p-6 flex-1 flex flex-col">
               <div className="w-12 h-12 bg-indigo-500/10 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-indigo-500/20 transition-all">
-                <svg className={`w-6 h-6 ${course.id === 'voltiofacil' ? 'text-amber-400' : course.id === 'linuxfacil-conocer' ? 'text-emerald-400' : course.id === 'html5-maestro-conocer' ? 'text-cyan-400' : course.id === 'css3-maestro-conocer' ? 'text-violet-400' : course.id.startsWith('pm') ? 'text-neon-pink' : 'text-indigo-400'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg className={`w-6 h-6 ${course.id === 'voltiofacil' ? 'text-amber-400' : course.id === 'linuxfacil-conocer' ? 'text-emerald-400' : course.id === 'html5-maestro-conocer' ? 'text-cyan-400' : course.id === 'css3-maestro-conocer' ? 'text-violet-400' : course.id === 'js-maestro-conocer' ? 'text-yellow-400' : course.id.startsWith('pm') ? 'text-neon-pink' : 'text-indigo-400'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   {course.id === 'voltiofacil' ? (
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                   ) : course.id === 'linuxfacil-conocer' ? (
@@ -83,6 +84,8 @@ export default function DashboardPage() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
                   ) : course.id === 'css3-maestro-conocer' ? (
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+                  ) : course.id === 'js-maestro-conocer' ? (
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                   ) : course.url ? (
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
                   ) : (
